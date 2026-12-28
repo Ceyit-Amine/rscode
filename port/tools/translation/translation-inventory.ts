@@ -260,9 +260,13 @@ export function inventory(index: Index, reference: Reference, units: string[], s
 		const names = new Set<string>();
 		registrations.set(source.file, names);
 		const module = source.file.split('/').pop()!.replace(/\.rs$/, '');
-		for (const [, key] of source.text.matchAll(/\blocalize_(?:key|args|formatted)\(\s*(?:Some\()?"(vs\/[^"]+#[^"]+)"\)?,\s*&?[A-Za-z_]/g)) {
+		for (const [, key, path] of source.text.matchAll(/\blocalize_(?:key|args|formatted)\(\s*(?:Some\()?"(vs\/[^"]+#[^"]+)"\)?,\s*&?((?:\w+::)*[A-Z][A-Z_0-9]*)\b/g)) {
+			const parts = path.split('::');
+			const name = parts.pop()!;
+			// An imported constant has no module here, so it matches by its name alone.
+			const owner = parts.pop() ?? (new RegExp(`\\b(?:const|static) ${name}\\b`).test(source.text) ? module : '');
 			const message = defaults.get(key);
-			if (message) constantKeys.set(message, key);
+			if (message) constantKeys.set(owner + '::' + name + '\t' + message, key);
 		}
 		for (const [, ids, key] of source.text.matchAll(/((?:"[\w.]+"(?: \| )?)+) => "(vs\/[^"]+#[^"]+)",/g)) {
 			for (const [, id] of ids.matchAll(/"([^"]+)"/g)) idKeys.set(id, [...idKeys.get(id) ?? [], key]);

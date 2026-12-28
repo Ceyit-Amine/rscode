@@ -65,6 +65,15 @@ fn gaps_of_a_pack_are_filled_and_its_own_texts_stay() {
 }
 
 #[test]
+fn a_malformed_pack_leaves_the_texts_english() {
+    for pack in ["", "[]", "false", "\"contents\"", "{}"] {
+        assert_eq!(pack_contents(pack, "de"), None, "{pack}");
+    }
+    assert_eq!(pack_contents(r#"{ "contents": [] }"#, "de"), Some(json!([])));
+    assert_eq!(pack_contents(r#"{ "contents": { "vs/a": { "b": "c" } } }"#, "nb"), Some(json!({ "vs/a": { "b": "c" } })));
+}
+
+#[test]
 fn views_registered_on_demand_resolve_without_the_reference() {
     let contents = json!({ "vs/workbench/contrib/comments/browser/commentsTreeViewer": { "comments.view.title": "Kommentare" } });
     assert_eq!(scoped(&contents, "workbench.panel.comments", "Comments"), "Kommentare");

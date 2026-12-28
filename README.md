@@ -113,7 +113,7 @@ Left out on purpose: AI features, Microsoft services, telemetry, remote and tunn
 ## Translation
 
 <!-- translation:start -->
-![RSCode checks the language pack at 7649 of 7649 detected UI sites.](port/assets/translation.svg)
+![RSCode checks the language pack at 7647 of 7647 detected UI sites.](port/assets/translation.svg)
 
 A command in the palette and the same command in a menu count separately. Of 5655 distinct English messages, 5655 have at least one lookup. A pack entry can keep the English wording.
 
@@ -121,22 +121,22 @@ A command in the palette and the same command in a menu count separately. Of 565
 
 The [offline inventory](port/tools/translation/readme-translation.ts) compares the core UI with VS Code 1.151.0. It skips extension text and parts marked removed or inapplicable. It flags 0 possible missing lookups and excludes 2635 strings that match no upstream message. Microsoft's packs are older than VS Code 1.151.0: RSCode ships the texts they lack in [pack-gaps.json](native/crates/app/src/nls/pack-gaps.json), and the bars count them. Run `bun port/tools/translation/readme-translation.ts --inventory` to see each use.
 
-- 中文(繁體) (`zh-tw`, v1.148.0) · 7649 of 7649 sites, 97 of them from RSCode
-- 中文(简体) (`zh-cn`, v1.148.0) · 7649 of 7649 sites, 97 of them from RSCode
-- 日本語 (`ja`, v1.148.0) · 7649 of 7649 sites, 97 of them from RSCode
-- 한국어 (`ko`, v1.148.0) · 7649 of 7649 sites, 97 of them from RSCode
-- Deutsch (`de`, v1.148.0) · 7649 of 7649 sites, 97 of them from RSCode
-- français (`fr`, v1.148.0) · 7649 of 7649 sites, 97 of them from RSCode
-- español (`es`, v1.148.0) · 7649 of 7649 sites, 97 of them from RSCode
-- русский (`ru`, v1.148.0) · 7649 of 7649 sites, 97 of them from RSCode
-- italiano (`it`, v1.148.0) · 7649 of 7649 sites, 97 of them from RSCode
-- português (Brasil) (`pt-br`, v1.148.0) · 7649 of 7649 sites, 97 of them from RSCode
-- Türkçe (`tr`, v1.148.0) · 7649 of 7649 sites, 97 of them from RSCode
-- čeština (`cs`, v1.148.0) · 7649 of 7649 sites, 97 of them from RSCode
-- polski (`pl`, v1.148.0) · 7649 of 7649 sites, 97 of them from RSCode
-- Bahasa Indonesia (`id`, v1.0.0) · 7649 of 7649 sites
-- norsk bokmål (`nb`, v1.0.0) · 7649 of 7649 sites
-- Tiếng Việt (`vi`, v1.0.0) · 7649 of 7649 sites
+- 中文(繁體) (`zh-tw`, v1.148.0) · 7647 of 7647 sites, 97 of them from RSCode
+- 中文(简体) (`zh-cn`, v1.148.0) · 7647 of 7647 sites, 97 of them from RSCode
+- 日本語 (`ja`, v1.148.0) · 7647 of 7647 sites, 97 of them from RSCode
+- 한국어 (`ko`, v1.148.0) · 7647 of 7647 sites, 97 of them from RSCode
+- Deutsch (`de`, v1.148.0) · 7647 of 7647 sites, 97 of them from RSCode
+- français (`fr`, v1.148.0) · 7647 of 7647 sites, 97 of them from RSCode
+- español (`es`, v1.148.0) · 7647 of 7647 sites, 97 of them from RSCode
+- русский (`ru`, v1.148.0) · 7647 of 7647 sites, 97 of them from RSCode
+- italiano (`it`, v1.148.0) · 7647 of 7647 sites, 97 of them from RSCode
+- português (Brasil) (`pt-br`, v1.148.0) · 7647 of 7647 sites, 97 of them from RSCode
+- Türkçe (`tr`, v1.148.0) · 7647 of 7647 sites, 97 of them from RSCode
+- čeština (`cs`, v1.148.0) · 7647 of 7647 sites, 97 of them from RSCode
+- polski (`pl`, v1.148.0) · 7647 of 7647 sites, 97 of them from RSCode
+- Bahasa Indonesia (`id`, v1.0.0) · 7647 of 7647 sites
+- norsk bokmål (`nb`, v1.0.0) · 7647 of 7647 sites
+- Tiếng Việt (`vi`, v1.0.0) · 7647 of 7647 sites
 
 </details>
 <!-- translation:end -->

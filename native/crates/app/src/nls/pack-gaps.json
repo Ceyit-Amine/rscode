@@ -1771,7 +1771,7 @@
 			"commentThreadDefaultTitle": "討論"
 		},
 		"vs/workbench/contrib/imageCarousel/common/imageCarouselConfiguration": {
-			"imageCarousel.explorerContextMenu.enabled": "控制是否在 Explorer 快顯功能表中顯示 [在影像預覽中開啟]**** 選項。",
+			"imageCarousel.explorerContextMenu.enabled": "控制是否在 Explorer 快顯功能表中顯示 **[在影像預覽中開啟]** 選項。",
 			"imageCarouselConfigurationTitle": "影像預覽"
 		},
 		"vs/workbench/contrib/multiDiffEditor/browser/actions": {

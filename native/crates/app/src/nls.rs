@@ -27,10 +27,17 @@ static CONTENTS: OnceLock<Value> = OnceLock::new();
 pub fn init(nls: &Nls) {
     let main = nls.translations.get("vscode").and_then(Value::as_str);
     let Some(text) = main.and_then(|path| std::fs::read_to_string(path).ok()) else { return };
-    let Ok(mut pack) = serde_json::from_str::<Value>(&text) else { return };
-    fill_gaps(&mut pack["contents"], &nls.language);
-    let _ = TRANSLATIONS.set(translations_from(INDEX, &pack["contents"]));
-    let _ = CONTENTS.set(pack["contents"].clone());
+    let Some(contents) = pack_contents(&text, &nls.language) else { return };
+    let _ = TRANSLATIONS.set(translations_from(INDEX, &contents));
+    let _ = CONTENTS.set(contents);
+}
+
+/// The `contents` of a translation file with the gaps of `language` filled; none in a file that is no such object.
+fn pack_contents(text: &str, language: &str) -> Option<Value> {
+    let mut pack = serde_json::from_str::<Value>(text).ok()?;
+    let mut contents = pack.get_mut("contents")?.take();
+    fill_gaps(&mut contents, language);
+    Some(contents)
 }
 
 /// Adds the texts of `PACK_GAPS` for `language`; a text the pack has stays.

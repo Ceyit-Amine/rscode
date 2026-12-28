@@ -46,6 +46,8 @@ pub struct SingleModelEditStackElement {
     /// Shared by the model's elements: a typing session holds thousands (issue 116).
     pub resource: Rc<ModelResource>,
     pub(super) is_open: bool,
+    /// `code` is `undoredo.textBufferEdit`: typing's own element, not a bulk edit's.
+    pub typing: bool,
     pub(super) before_version_id: u32,
     pub(super) after_version_id: u32,
     pub(super) before_eol: &'static str,
@@ -83,6 +85,7 @@ impl SingleModelEditStackElement {
         SingleModelEditStackElement {
             resource,
             is_open: true,
+            typing: false,
             before_version_id: alternative_version_id,
             after_version_id: alternative_version_id,
             before_eol: eol,

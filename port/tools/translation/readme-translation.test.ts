@@ -93,6 +93,16 @@ test('a constant passed to a lookup in another function is a lookup', () => {
 	expect(inventory(index, empty, units, [source]).find(site => site.english === 'Copy Path')?.status).toBe('lookup');
 });
 
+test('a constant with the text of another constant that is looked up stays a missing lookup', () => {
+	const source = { file: 'native/crates/app/src/workbench/example.rs', text: `const LABEL: &str = "Copy Path";
+		const RAW: &str = "Copy Path";
+		fn title() { crate::nls::localize_key(Some("${files}#copy"), LABEL); }` };
+	const user = { file: 'native/crates/app/src/workbench/user.rs', text: `fn title() { crate::nls::localize_key(Some("${files}#copy"), SHARED); }` };
+	const owner = { file: 'native/crates/app/src/workbench/owner.rs', text: 'pub const SHARED: &str = "Copy Path";' };
+	const found = inventory(index, empty, units, [source, user, owner]).filter(site => site.english === 'Copy Path');
+	expect(found.map(site => [site.symbol, site.status])).toEqual([['LABEL', 'lookup'], ['RAW', 'missing lookup'], ['SHARED', 'lookup']]);
+});
+
 test('palette, scoped menu and untranslated secondary uses are independent sites', () => {
 	const reference = {
 		commandPalette: [

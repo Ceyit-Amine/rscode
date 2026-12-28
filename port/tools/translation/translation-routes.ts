@@ -42,6 +42,8 @@ const lookups: Record<string, string> = {
 	'quick_open/open_to_side_button/Open to the Bottom': 'vs/workbench/contrib/search/browser/anythingQuickAccess#openToBottom',
 	'quick_open/open_to_side_button/Open to the Side': 'vs/workbench/contrib/search/browser/anythingQuickAccess#openToSide',
 	'settings_editor_view/settings_editor_widget/Settings': 'vs/workbench/services/preferences/common/preferencesEditorInput#settingsEditor2InputName',
+	// workspace_trust_view.rs looks the refusal up from the `Err` that carries it.
+	'workspace_trust/UNRESOLVED_SOURCE/The source of this workspace could not be determined. Continue in Restricted Mode until its source can be verified.': 'vs/workbench/services/workspaces/common/workspaceTrust#unresolvedWorkspaceTrustSource',
 	'workspace_trust_editor/workspace_trust_editor_widget/Workspace Trust': 'vs/workbench/services/workspaces/browser/workspaceTrustEditorInput#workspaceTrustEditorInputName',
 };
 
@@ -71,7 +73,8 @@ export function route(site: Site, tables: RouteTables): { key: string; reason: s
 	const reviewed = reviewedLookup(surface, symbol, english);
 	if (reviewed) return { key: reviewed, reason: 'reviewed lookup' };
 
-	const constant = /^[A-Z][A-Z_0-9]*$/.test(symbol) && constantKeys.get(english);
+	// By the constant's name: another constant with the same text is not looked up.
+	const constant = constantKeys.get(surface + '::' + symbol + '\t' + english) ?? constantKeys.get('::' + symbol + '\t' + english);
 	if (constant) return { key: constant, reason: 'constant passed to a lookup' };
 
 	if (tooltips[surface]?.includes(symbol)) {

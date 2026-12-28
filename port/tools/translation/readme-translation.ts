@@ -71,7 +71,7 @@ if (import.meta.main) {
 		'',
 		'<details><summary>Language packs and counting method</summary>',
 		'',
-		`The [offline inventory](port/tools/translation/readme-translation.ts) compares the core UI with VS Code ${version}. It skips extension text and parts marked removed or inapplicable. It flags ${matched - routed.length} possible missing lookups and excludes ${review} strings that match no upstream message. Microsoft's packs are older than VS Code ${version}: RSCode ships the texts they lack in [pack-gaps.json](native/crates/app/src/nls/pack-gaps.json), and the bars count them. Run \`bun port/tools/translation/readme-translation.ts --inventory\` to see each use.`,
+		`The [offline inventory](port/tools/translation/readme-translation.ts) compares the core UI with VS Code ${version}. It skips extension text and parts marked removed or inapplicable. It flags ${matched - routed.length} possible missing lookups and excludes ${review} strings that match no upstream message. Microsoft's packs are older than VS Code ${version}: RSCode ships the texts they lack, and those of its own messages, in [pack-gaps.json](native/crates/app/src/nls/pack-gaps.json), and the bars count them. Run \`bun port/tools/translation/readme-translation.ts --inventory\` to see each use.`,
 		'',
 		...packs.map((pack, i) => `- ${pack.name} (\`${pack.locale}\`, v${pack.version}) · ${rows[i].done} of ${routed.length} sites${added[i] ? `, ${added[i]} of them from RSCode` : ''}`),
 		'',
@@ -192,7 +192,7 @@ export function withGaps(contents: Record<string, Record<string, string>>, gaps:
 }
 
 // The packs the port ships as built-in extensions: languages VS Code has no pack for (port/notes.md "Built-in extensions").
-function ownLanguagePacks() {
+export function ownLanguagePacks() {
 	const extensions = join(root, 'extensions/builtin');
 	return readdirSync(extensions)
 		.filter(name => name.startsWith('language-pack-'))

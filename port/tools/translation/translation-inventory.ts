@@ -1,6 +1,8 @@
 import { extensionsInvariant } from './translation-extensions-review.ts';
 import { filesInvariant } from './translation-files-review.ts';
 import { editorInvariant } from './translation-editor-review.ts';
+import { literalInvariant } from './translation-literals-review.ts';
+import { reviewedLookup, route } from './translation-routes.ts';
 import { shellInvariant } from './translation-shell-review.ts';
 import { terminalInvariant } from './translation-terminal-review.ts';
 
@@ -222,6 +224,9 @@ export function inventory(index: Index, reference: Reference, units: string[], s
 	const tooltipKeys = new Map<string, string>();
 	const usedTooltips = new Set<string>();
 	const menuOverrides = new Map<string, string>();
+	const constantKeys = new Map<string, string>();
+	const idKeys = new Map<string, string[]>();
+	const nlsKeys = { ...reference.nlsKeys };
 	const seen = new Set<string>();
 	const constants = new Map<string, Set<string>>();
 	const resolve = (path: string, file: string) => {
@@ -254,16 +259,27 @@ export function inventory(index: Index, reference: Reference, units: string[], s
 		const names = new Set<string>();
 		registrations.set(source.file, names);
 		const module = source.file.split('/').pop()!.replace(/\.rs$/, '');
+		for (const [, key] of source.text.matchAll(/\blocalize_(?:key|args|formatted)\(\s*(?:Some\()?"(vs\/[^"]+#[^"]+)"\)?,\s*&?[A-Za-z_]/g)) {
+			const message = defaults.get(key);
+			if (message) constantKeys.set(message, key);
+		}
+		for (const [, ids, key] of source.text.matchAll(/((?:"[\w.]+"(?: \| )?)+) => "(vs\/[^"]+#[^"]+)",/g)) {
+			for (const [, id] of ids.matchAll(/"([^"]+)"/g)) idKeys.set(id, [...idKeys.get(id) ?? [], key]);
+		}
 		for (const { location, english, at, end, prefix } of literals(source, names)) {
 			if (location.symbol === 'action_title') {
 				const command = prefix.match(/^\s*"([^"]+)"\s*,\s*$/)?.[1];
 				const key = source.text.slice(end, end + 512).match(/^\s*\)\s*=>\s*"(vs\/[^"]+#[^"]+)"/)?.[1];
 				if (command && key) tooltipKeys.set(command + '\t' + english, key);
 			}
+			if (location.symbol === 'on_demand_view_key') {
+				const [, title, key] = source.text.slice(end, end + 512).match(/^\s*,\s*"([^"]+)"\)\s*=>\s*Some\("(vs\/[^"]+#[^"]+)"\)/) ?? [];
+				if (key) nlsKeys[english] = { ...nlsKeys[english], [title]: key };
+			}
 			if (location.symbol === 'build_workbench_menus') {
-				const menu = prefix.match(/^MenuId::(\w+),\s*$/)?.[1];
+				const menus = prefix.match(/^(?:MenuId::\w+(?: \| )?)+,\s*$/)?.[0].matchAll(/\w+(?= \||,)/g);
 				const key = source.text.slice(end, end + 512).match(/^\)\s*=>\s*crate::nls::localize_key\(Some\("(vs\/[^"]+#[^"]+)"\), title\)/)?.[1];
-				if (menu && key) menuOverrides.set(menu + '/' + english, key);
+				if (menus && key) for (const [menu] of menus) menuOverrides.set(menu + '/' + english, key);
 			}
 			if (english === 'miPreferences' && source.text.slice(at - 11, at) === 'main_label(') mainLabels.set('&&Preferences', menubar + english);
 			if (location.symbol === 'top_level_label') {
@@ -332,13 +348,12 @@ export function inventory(index: Index, reference: Reference, units: string[], s
 				const key = node?.startsWith('chat/') ? 'chat' : node?.split('/').pop();
 				if (key && !included({ module: 'vs/workbench/contrib/preferences/browser/settingsLayout', key })) continue;
 			}
-			if (symbol === 'build_workbench_menus' && /^MenuId::\w+,\s*$/.test(prefix) && /^\)\s*=>\s*crate::nls::localize_key/.test(source.text.slice(end))) continue;
+			if (symbol === 'on_demand_view_key') continue;
+			if (symbol === 'build_workbench_menus' && /^(?:MenuId::\w+(?: \| )?)+,\s*$/.test(prefix) && /^\)\s*=>\s*crate::nls::localize_key/.test(source.text.slice(end))) continue;
 			if (symbol === 'build_movable_views' && call === 'view' && frame?.arg === 1) {
 				const id = prefix.split(',')[0].trim();
 				const scope = resolve(id, source.file);
-				const key = id === 'FILE_VIEW' ? 'vs/workbench/contrib/files/browser/explorerViewlet#folders'
-					: id === 'NOTEBOOK_VARIABLES_VIEW' ? 'vs/workbench/contrib/notebook/browser/contrib/notebookVariables/notebookVariables#notebookVariables'
-					: reference.nlsKeys[scope ?? '']?.[english];
+				const key = nlsKeys[scope ?? '']?.[english];
 				add(location, scope ?? surface, english, key, !!key, false, 'composite_label');
 				continue;
 			}
@@ -435,7 +450,7 @@ export function inventory(index: Index, reference: Reference, units: string[], s
 				}
 				const scope = tail.match(/^\s*,\s*_\s*\)\s*=>\s*return (?:crate::nls::)?localize_in\("([^"]+)",\s*title\)/)?.[1];
 				if (scope) {
-					for (const [title, key] of Object.entries(reference.nlsKeys[scope] ?? {})) {
+					for (const [title, key] of Object.entries(nlsKeys[scope] ?? {})) {
 						add(location, 'Action Tooltip', title, key, true, false, 'action_title ' + english);
 					}
 					continue;
@@ -459,8 +474,9 @@ export function inventory(index: Index, reference: Reference, units: string[], s
 					const scope = first ?? resolve(guard ?? arm ?? constant ?? '', source.file);
 					const scoped = call === 'localize_in';
 					let key = scope?.includes('#') ? scope : undefined;
-					if (scoped) key = reference.nlsKeys[scope ?? '']?.[english];
+					if (scoped) key = nlsKeys[scope ?? '']?.[english];
 					if (call === 'main_label' && first) key = menubar + first;
+					key ??= reviewedLookup(surface, symbol, english);
 					add(location, scoped ? scope ?? surface : surface, english, key, !!key || /^\s*None\s*,/.test(prefix),
 						call === 'localize_args' || call === 'localize_formatted', call);
 					continue;
@@ -478,8 +494,21 @@ export function inventory(index: Index, reference: Reference, units: string[], s
 			const menu = frame?.arg === titleArg && prefix.match(/^\s*MenuId::(\w+)\s*,/)?.[1]
 				|| prefix.match(/^\s*menu:\s*MenuId::(\w+),[^{}]*title:\s*$/)?.[1];
 			if (menu) {
-				const key = menu === 'MenubarMainMenu' ? mainLabels.get(english) : menuOverrides.get(menu + '/' + english) ?? reference.nlsKeys[menu]?.[english];
+				const key = menu === 'MenubarMainMenu' ? mainLabels.get(english) : menuOverrides.get(menu + '/' + english) ?? nlsKeys[menu]?.[english];
 				add(location, menu, english, key, !!key, false, 'menu_group_actions');
+				continue;
+			}
+			const routed = route({ surface, symbol, text: source.text, at, end, prefix, call, arg: frame?.arg ?? 0, english },
+				{ defaults, constantKeys, tooltipKeys, menuOverrides, idKeys, nlsKeys, resolve: name => resolve(name, source.file) });
+			if (routed) {
+				const tooltip = routed.reason.startsWith('tooltip for ');
+				if (tooltip) usedTooltips.add(routed.reason.slice('tooltip for '.length) + '\t' + english);
+				add(location, tooltip ? 'Action Tooltip' : surface, english, routed.key, true, false, routed.reason);
+				continue;
+			}
+			const literal = literalInvariant(source.file, symbol, english);
+			if (literal) {
+				add(location, surface, english, undefined, false, dynamic, literal, 'invariant');
 				continue;
 			}
 			const before = source.text.slice(Math.max(0, at - 64), at);
@@ -488,7 +517,7 @@ export function inventory(index: Index, reference: Reference, units: string[], s
 				? prefix.match(/"([^"]+)"/)?.[1]
 				: symbol === 'VIEW_CONTAINERS' && frame?.arg === 2 ? after.match(/^\s*,\s*"([^"]+)"/)?.[1] : undefined;
 			if (view) {
-				const key = reference.nlsKeys[view]?.[english];
+				const key = nlsKeys[view]?.[english];
 				add(location, view, english, key, !!key, false, 'view title');
 				continue;
 			}
@@ -527,7 +556,7 @@ export function inventory(index: Index, reference: Reference, units: string[], s
 		if (item.titleKey && !included(split(item.titleKey))) continue;
 		const focus = item.id.endsWith('.focus') && item.title.match(/^Focus on (.+) View$/)?.[1];
 		const view = item.title.match(/^(Show|Toggle) (.+)$/);
-		const nameKey = focus ? reference.nlsKeys[item.id.slice(0, -6)]?.[focus] : view && reference.nlsKeys[item.id]?.[view[2]];
+		const nameKey = focus ? nlsKeys[item.id.slice(0, -6)]?.[focus] : view && nlsKeys[item.id]?.[view[2]];
 		const template = focus ? 'focus' : view && nameKey && view[1].toLowerCase();
 		if (nameKey && !included(split(nameKey))) continue;
 		for (const field of ['title', 'category', 'description'] as const) {

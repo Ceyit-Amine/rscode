@@ -921,7 +921,7 @@ impl Workbench {
         let Some(file) = self.keybindings.user_file.clone() else { return Outcome::error("no keybindings.json") };
         if !file.exists() {
             let created = file.parent().map_or(Ok(()), std::fs::create_dir_all);
-            if let Err(error) = created.and_then(|_| std::fs::write(&file, "// Place your key bindings in this file to override the defaults\n[\n]")) {
+            if let Err(error) = created.and_then(|_| std::fs::write(&file, crate::keybinding_editing::empty_content())) {
                 return Outcome::error(format!("writing {}: {error}", file.display()));
             }
         }

@@ -479,7 +479,7 @@ impl Workbench {
             icons = icons.track_focus(focus);
         }
         if picker.rendered.is_empty() {
-            icons = icons.child("No results");
+            icons = icons.child(crate::nls::localize_key(Some("vs/base/browser/ui/icons/iconSelectBox#iconSelect.noResults"), "No results").into_owned());
         }
         for (index, &icon) in picker.rendered.iter().enumerate() {
             let is_current = current.as_deref() == Some(icon);

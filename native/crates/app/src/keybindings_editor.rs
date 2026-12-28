@@ -474,6 +474,7 @@ const META: usize = 3;
 fn is_modifier_word(os: Os, modifier: usize, word: &str) -> bool {
     let extra = ["", "", "option", "meta"][modifier];
     let aria = keybindings::aria_modifier_labels(os);
-    let labels = [keybindings::ui_modifier_labels(os).0[modifier], &aria[modifier], keybindings::user_settings_modifier_labels(os)[modifier], extra];
+    let ui = keybindings::ui_modifier_labels(os).0;
+    let labels = [&*ui[modifier], &aria[modifier], keybindings::user_settings_modifier_labels(os)[modifier], extra];
     labels.iter().any(|label| !label.is_empty() && label.to_lowercase() == word.to_lowercase())
 }

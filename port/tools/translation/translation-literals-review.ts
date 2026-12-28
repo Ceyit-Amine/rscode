@@ -28,15 +28,21 @@ const rows: Record<string, Row[]> = {
 	'diff_editor.rs': [['title', ['{original} \u2194 {modified}', '{label} ({title})'], concatenated]],
 	'editor.rs': [['overflowing_char_count', ['{:.1} KB', '{:.1} MB'], concatenated]],
 	'editor/clipboard.rs': [['html_font_family', ['{family}, {DEFAULT_FONT_FAMILY}'], 'CSS font list']],
+	'editor/section_headers.rs': [['collect_mark_headers', ['separator'], 'regular expression group']],
 	'editor_history.rs': [['serialize', ['default'], 'editor id']],
+	'explorer.rs': [['restore_view_state', ['expanded'], 'JSON property']],
 	'host_sync.rs': [
 		['detailed_reason', ['unknown'], 'edit reason sent to the extension host'],
 		['diff_tab_dto', ['default'], 'editor id'],
 	],
-	'keybindings.rs': [['source_explanation', ['built-in'], 'keybinding resolver log']],
+	'keybindings.rs': [
+		['source_explanation', ['built-in'], 'keybinding resolver log'],
+		['is_modifier_key single_modifier_dispatch electron_accelerator_in', ['Ctrl', 'Shift', 'Alt', 'Super'], 'key code name, dispatch part or Electron accelerator'],
+	],
 	'keyboard_mapper.rs': [
 		['new', ['Key'], 'DOM key code prefix'],
 		['pad', ['null'], 'keyboard mapper dump'],
+		['to_electron_accelerator', ['Ctrl', 'Shift', 'Alt', 'Super'], 'Electron accelerator'],
 	],
 	'languages.rs': [['new', ['{path}: {reason:#}'], failure]],
 	'languages/grammars.rs': [['outline compile', ['{}: {error}'], failure]],
@@ -63,6 +69,7 @@ const rows: Record<string, Row[]> = {
 	'snippets.rs': [['parse_snippet', ['{}/{name}'], path]],
 	'syntax/outline.rs': [['CONTEXT_KINDS NODE_KINDS', ['class', 'constructor', 'event', 'field', 'function', 'impl', 'interface', 'method', 'module', 'namespace', 'object', 'operator', 'package', 'property', 'struct'], 'grammar node or keyword']],
 	'syntax/tree_sitter.rs': [['capture_syntax_tokens', ['default', '{selector}: {color}'], 'token color test snapshot']],
+	'system_wide_keybindings/linux.rs': [['xdg_trigger', ['Ctrl', 'Alt', 'Shift', 'Super'], 'XDG global shortcut trigger']],
 	'tasks/configuration.rs': [
 		['USER_TASKS_GROUP_KEY', ['settings'], 'recently used task key'],
 		['is_user parse_tasks_json', ['User', 'Workspace'], 'literal task source label in taskConfiguration.ts'],
@@ -127,7 +134,7 @@ const rows: Record<string, Row[]> = {
 	'workbench/debug_commands.rs': [['debug_context', ['default'], 'context key value']],
 	'workbench/debug_console/repl_suggest.rs': [['repl_items', ['property'], 'debug adapter completion type']],
 	'workbench/debug_hover.rs': [
-		['debug_hover_complex_value', ['Option'], 'literal key name in debugHover.ts'],
+		['debug_hover_complex_value', ['Option', 'Alt'], 'literal key name in debugHover.ts'],
 		['collect_debug_hover_rows collect_visualized_hover_rows set_debug_hover_descendants_expanded', ['{parent}/{}', '{key}/{}'], path],
 	],
 	'workbench/debug_toolbar.rs': [['update_debug_status', ['{text} ({})'], concatenated]],
@@ -140,6 +147,7 @@ const rows: Record<string, Row[]> = {
 	'workbench/disassembly_view.rs': [['DISASSEMBLY_PATH', ['Disassembly'], 'virtual document path']],
 	'workbench/editor_commands.rs': [['register_editor_commands', ['{}: {error}'], failure]],
 	'workbench/editor_group_watermark.rs': [['OTHER_ENTRIES', ['settings'], icon]],
+	'workbench/editor_groups.rs': [['drop_into_prompt', ['Shift'], 'literal PASS_THROUGH_MODIFIER_LABEL in dnd.ts']],
 	'workbench/editor_groups/locked_groups.rs': [['empty_group_toolbar', ['close'], icon]],
 	'workbench/editor_insets.rs': [['handle_editor_insets_request', ['message'], wire]],
 	'workbench/editor_menus.rs': [['register_editor_menu_commands', ['default'], setting]],
@@ -164,6 +172,7 @@ const rows: Record<string, Row[]> = {
 		['empty_editor_hint_entry_groups', ['files'], icon],
 		['empty_editor_hint_actions', ['{0}'], 'message placeholder'],
 	],
+	'workbench/extensions_list_view.rs': [['activation_time', ['{}ms'], 'literal in extensionsWidgets.ts']],
 	'workbench/find_widget.rs': [
 		['restore_find_state save_find_histories', ['workspace'], setting],
 		['find_widget', ['close'], icon],
@@ -288,6 +297,7 @@ const rows: Record<string, Row[]> = {
 		['sync_app_icon', ['default'], 'application icon variant'],
 	],
 	'workbench/title_bar_actions.rs': [['register_title_bar_actions', ['default'], setting]],
+	'workbench/tree_view.rs': [['validate_view_descriptors', ['collapsed'], 'view visibility value']],
 	'workbench/trusted_publishers.rs': [['registered_publisher', ['{} on {}'], 'RSCode extension store, no upstream message']],
 	'workbench/unattended_restart.rs': [
 		['editor_kind', ['default', '{type_id}, {editor_id}'], 'editor id'],
@@ -303,8 +313,12 @@ const rows: Record<string, Row[]> = {
 		['register_variable_menu_commands', ['{}: {value}'], 'copied watch expression'],
 	],
 	'workbench/view_containers.rs': [['register_view_container_commands', ['{0}'], 'message placeholder']],
-	'workbench/view_locations.rs': [['moved_view_title', ['{container_title}: {title}'], concatenated]],
+	'workbench/view_locations.rs': [
+		['moved_view_title', ['{container_title}: {title}'], concatenated],
+		['store_moved_view_expanded', ['collapsed'], 'JSON property'],
+	],
 	'workbench/view_panes.rs': [['view_pane_container', ['{container_title}: {pane_title}'], concatenated]],
+	'workbench/view_visibility.rs': [['initial_visibility', ['collapsed'], 'view visibility value']],
 	'workbench/views_welcome.rs': [['visible_contents', ['default'], 'welcome view condition']],
 	'workbench/webview_panels.rs': [
 		['handle_webview_request create_webview', ['message'], wire],
@@ -317,7 +331,10 @@ const rows: Record<string, Row[]> = {
 		['post_enabled_context_keys', ['message'], wire],
 	],
 	'workbench/zed_code.rs': [['status_value', ['failed'], 'extension status value']],
-	'zed_theme.rs': [['ANSI', ['Black', 'Blue', 'Cyan', 'Green', 'Magenta', 'Red', 'White', 'Yellow'], 'terminal color id']],
+	'zed_theme.rs': [
+		['ANSI', ['Black', 'Blue', 'Cyan', 'Green', 'Magenta', 'Red', 'White', 'Yellow'], 'terminal color id'],
+		['icon_associations', ['collapsed', 'expanded'], 'Zed icon theme property'],
+	],
 };
 
 export function literalInvariant(file: string, symbol: string, english: string): string | undefined {

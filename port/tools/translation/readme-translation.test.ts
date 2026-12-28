@@ -30,6 +30,14 @@ test('omitted features contribute neither localized nor untranslated texts, incl
 	expect(result.get('Open')).toEqual({ routed: false, keys: [{ module: files, key: 'open' }] });
 });
 
+test('a message of vs/base counts though the unit is left out, and a text only a removed feature has a key for stays in review', () => {
+	const date = 'vs/base/common/date';
+	const index = new Map([['now', [{ module: date, key: 'now' }]], ['Move Up', [{ module: chat, key: 'moveUp' }]]]);
+	const base = '| base/common | src/vs/base |  | removed |  | infrastructure |';
+	const sites = inventory(index, { commandPalette: [], nlsKeys: {} }, [...units, base], [{ file: 'native/crates/app/src/x.rs', text: 'fn a() { child("now"); child("Move Up"); }' }]);
+	expect(sites.map(site => [site.english, site.status])).toEqual([['now', 'missing lookup'], ['Move Up', 'review']]);
+});
+
 test('only referenced commands, views and menu labels count, including generated focus commands and descriptions', () => {
 	const reference = {
 		commandPalette: [

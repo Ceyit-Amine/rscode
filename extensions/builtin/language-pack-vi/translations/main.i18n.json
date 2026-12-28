@@ -7,6 +7,9 @@
 	],
 	"version": "1.0.0",
 	"contents": {
+		"vs/base/browser/ui/button/button": {
+			"button dropdown more actions": "Hành động khác..."
+		},
 		"vs/base/browser/ui/dialog/dialog": {
 			"dialogClose": "Đóng hộp thoại"
 		},
@@ -19,6 +22,8 @@
 			"label.preserveCaseToggle": "Giữ nguyên kiểu chữ hoa/thường"
 		},
 		"vs/base/browser/ui/icons/iconSelectBox": {
+			"iconSelect.iconName": "Tên biểu tượng: {0}",
+			"iconSelect.noResults": "Không có kết quả",
 			"iconSelect.placeholder": "Tìm kiếm biểu tượng",
 			"iconSelect.search": "Tìm kiếm biểu tượng"
 		},
@@ -26,11 +31,17 @@
 			"history.inputbox.hint.suffix.inparens": " ({0} để xem lịch sử)",
 			"history.inputbox.hint.suffix.noparens": " hoặc {0} để xem lịch sử"
 		},
+		"vs/base/browser/ui/menu/menubar": {
+			"mAppMenu": "Menu ứng dụng",
+			"mMore": "Thêm"
+		},
 		"vs/base/browser/ui/toolbar/toolbar": {
 			"moreActions": "Thao tác khác..."
 		},
 		"vs/base/browser/ui/tree/abstractTree": {
-			"not found": "Không tìm thấy kết quả."
+			"not found": "Không tìm thấy kết quả.",
+			"type to filter": "Nhập để lọc",
+			"type to search": "Nhập để tìm kiếm"
 		},
 		"vs/base/common/date": {
 			"date.fromNow.days.plural": "{0} ngày",
@@ -98,6 +109,20 @@
 			"error.moreErrors": "{0} (tổng cộng {1} lỗi)",
 			"nodeExceptionMessage": "Đã xảy ra lỗi hệ thống ({0})",
 			"stackTrace.format": "{0}: {1}"
+		},
+		"vs/base/common/keybindingLabels": {
+			"altKey": "Alt",
+			"altKey.long": "Alt",
+			"cmdKey.long": "Command",
+			"ctrlKey": "Ctrl",
+			"ctrlKey.long": "Control",
+			"optKey.long": "Option",
+			"shiftKey": "Shift",
+			"shiftKey.long": "Shift",
+			"superKey": "Super",
+			"superKey.long": "Super",
+			"windowsKey": "Windows",
+			"windowsKey.long": "Windows"
 		},
 		"vs/code/electron-main/app": {
 			"cancel": "&&Không",
@@ -5616,6 +5641,9 @@
 			"showFoldingControls.mouseover": "Chỉ hiện nút thu gọn khi di chuột lên.",
 			"showFoldingControls.never": "Ẩn nút thu gọn và thu hẹp lề."
 		},
+		"vs/workbench/contrib/notebook/browser/notebookAccessibleView": {
+			"notebook.accessibleView.cellOutputHeader": "Ô {0}/{1}"
+		},
 		"vs/workbench/contrib/notebook/browser/notebookExtensionPoint": {
 			"Notebook id": "ID",
 			"Notebook mimetypes": "Loại MIME",
@@ -8625,6 +8653,9 @@
 		},
 		"vs/workbench/services/userDataProfile/browser/iconPicker": {
 			"changeIcon": "Đổi biểu tượng"
+		},
+		"vs/workbench/services/userDataProfile/browser/iconSelectBox": {
+			"resetIcon": "Đặt lại về mặc định"
 		},
 		"vs/workbench/services/userDataProfile/browser/keybindingsResource": {
 			"keybindings": "Phím tắt"

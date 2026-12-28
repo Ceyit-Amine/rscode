@@ -69,6 +69,11 @@ fn the_search_matches_codicon_metadata() {
     picker.filter();
     picker.focus_icon(picker.rendered.iter().position(|icon| *icon == "add").unwrap() as isize);
     assert_eq!(picker.icon_info(), ("Icon name: add".to_string(), Vec::new()));
+    {
+        let _pack = crate::nls::test_pack::set(serde_json::json!({ "vs/base/browser/ui/icons/iconSelectBox": { "iconSelect.iconName": "Ikona {0} (nazwa)" } }));
+        picker.search = crate::input_box::InputBox::new("ad".into());
+        assert_eq!(picker.icon_info(), ("Ikona add (nazwa)".to_string(), vec![6..8]));
+    }
     picker.search = crate::input_box::InputBox::new("no matching icon".into());
     picker.filter();
     assert!(picker.rendered.is_empty());

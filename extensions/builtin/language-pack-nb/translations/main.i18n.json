@@ -5,6 +5,9 @@
 	],
 	"version": "1.0.0",
 	"contents": {
+		"vs/base/browser/ui/button/button": {
+			"button dropdown more actions": "Flere handlinger..."
+		},
 		"vs/base/browser/ui/dialog/dialog": {
 			"dialogClose": "Lukk dialogboksen"
 		},
@@ -17,6 +20,8 @@
 			"label.preserveCaseToggle": "Behold store og små bokstaver"
 		},
 		"vs/base/browser/ui/icons/iconSelectBox": {
+			"iconSelect.iconName": "Ikonnavn: {0}",
+			"iconSelect.noResults": "Ingen resultater",
 			"iconSelect.placeholder": "Søk etter ikoner",
 			"iconSelect.search": "Søk etter ikoner"
 		},
@@ -24,11 +29,17 @@
 			"history.inputbox.hint.suffix.inparens": " ({0} for historikk)",
 			"history.inputbox.hint.suffix.noparens": " eller {0} for historikk"
 		},
+		"vs/base/browser/ui/menu/menubar": {
+			"mAppMenu": "Programmeny",
+			"mMore": "Mer"
+		},
 		"vs/base/browser/ui/toolbar/toolbar": {
 			"moreActions": "Flere handlinger..."
 		},
 		"vs/base/browser/ui/tree/abstractTree": {
-			"not found": "Fant ingen resultater."
+			"not found": "Fant ingen resultater.",
+			"type to filter": "Skriv for å filtrere",
+			"type to search": "Skriv for å søke"
 		},
 		"vs/base/common/date": {
 			"date.fromNow.days.plural": "{0} dager",
@@ -96,6 +107,20 @@
 			"error.moreErrors": "{0} ({1} feil totalt)",
 			"nodeExceptionMessage": "Det oppstod en systemfeil ({0})",
 			"stackTrace.format": "{0}: {1}"
+		},
+		"vs/base/common/keybindingLabels": {
+			"altKey": "Alt",
+			"altKey.long": "Alt",
+			"cmdKey.long": "Kommando",
+			"ctrlKey": "Ctrl",
+			"ctrlKey.long": "Kontroll",
+			"optKey.long": "Tilvalg",
+			"shiftKey": "Skift",
+			"shiftKey.long": "Skift",
+			"superKey": "Super",
+			"superKey.long": "Super",
+			"windowsKey": "Windows",
+			"windowsKey.long": "Windows"
 		},
 		"vs/code/electron-main/app": {
 			"cancel": "&&Nei",
@@ -5614,6 +5639,9 @@
 			"showFoldingControls.mouseover": "Vis foldekontrollene bare når du peker på dem.",
 			"showFoldingControls.never": "Skjul alltid foldekontrollene og gjør margen smalere."
 		},
+		"vs/workbench/contrib/notebook/browser/notebookAccessibleView": {
+			"notebook.accessibleView.cellOutputHeader": "Celle {0} av {1}"
+		},
 		"vs/workbench/contrib/notebook/browser/notebookExtensionPoint": {
 			"Notebook id": "ID",
 			"Notebook mimetypes": "MIME-typer",
@@ -8623,6 +8651,9 @@
 		},
 		"vs/workbench/services/userDataProfile/browser/iconPicker": {
 			"changeIcon": "Endre ikon"
+		},
+		"vs/workbench/services/userDataProfile/browser/iconSelectBox": {
+			"resetIcon": "Tilbakestill til standard"
 		},
 		"vs/workbench/services/userDataProfile/browser/keybindingsResource": {
 			"keybindings": "Hurtigtaster"

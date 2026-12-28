@@ -328,12 +328,16 @@ impl Chord {
 }
 
 /// `UILabelProvider`'s modifier labels (Ctrl, Shift, Alt, Meta) and separator on `os`.
-pub fn ui_modifier_labels(os: Os) -> ([&'static str; 4], &'static str) {
-    match os {
-        Os::Macintosh => (["\u{2303}", "⇧", "⌥", "⌘"], ""),
-        Os::Windows => (["Ctrl", "Shift", "Alt", "Windows"], "+"),
-        Os::Linux => (["Ctrl", "Shift", "Alt", "Super"], "+"),
-    }
+pub fn ui_modifier_labels(os: Os) -> ([std::borrow::Cow<'static, str>; 4], &'static str) {
+    let meta = match os {
+        Os::Macintosh => return (["\u{2303}", "⇧", "⌥", "⌘"].map(Into::into), ""),
+        Os::Windows => ("vs/base/common/keybindingLabels#windowsKey", "Windows"),
+        Os::Linux => ("vs/base/common/keybindingLabels#superKey", "Super"),
+    };
+    let ctrl = ("vs/base/common/keybindingLabels#ctrlKey", "Ctrl");
+    let shift = ("vs/base/common/keybindingLabels#shiftKey", "Shift");
+    let alt = ("vs/base/common/keybindingLabels#altKey", "Alt");
+    ([ctrl, shift, alt, meta].map(|(key, english)| crate::nls::localize_key(Some(key), english)), "+")
 }
 
 /// keybindingLabels.ts `AriaLabelProvider`: the long names of Ctrl, Shift, Alt and Meta on `os`.

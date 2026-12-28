@@ -20,7 +20,8 @@ function includedKeys(units: string[]) {
 	const omitted = new Set<string>();
 	for (const row of units) {
 		const [id, , , status] = row.slice(2).split(' | ');
-		if (status === 'removed' || status === 'n/a') {
+		// base/* is left out as infrastructure, but the port shows its messages (date.ts, iconSelectBox.ts).
+		if ((status === 'removed' || status === 'n/a') && !id.startsWith('base/')) {
 			omitted.add('vs/' + id.replace('workbench/parts/', 'workbench/browser/parts/'));
 		}
 	}
@@ -240,7 +241,7 @@ export function inventory(index: Index, reference: Reference, units: string[], s
 		key: string | undefined, lookup: boolean, dynamic: boolean, reason: string, excluded?: Site['status']) => {
 		const matches = key ? [split(key)] : index.get(dynamic ? template(english) : english) ?? [];
 		const keys = matches.filter(included);
-		if (matches.length && !keys.length) return;
+		if (key && !keys.length) return;
 		const area = owner(surface);
 		const issue = surface === 'Action Tooltip' ? owner(key ?? '') : area === 768 ? owner(location.file + '/' + location.symbol) : area;
 		let status: Site['status'] = excluded ?? (keys.length ? 'missing lookup' : 'review');
@@ -545,8 +546,9 @@ export function inventory(index: Index, reference: Reference, units: string[], s
 				add(location, surface, english, undefined, false, dynamic, 'shortcut, product name or URL', 'invariant');
 			} else if (index.has(english) || /[a-zA-Z]/.test(english)) {
 				const message = dynamic ? template(english) : english;
-				const reason = index.has(message) ? 'upstream message match' : 'no upstream message match';
-				const internal = !index.has(message) && !/\s/.test(message) && /^[a-z_][\w:/.-]*$/.test(message);
+				const upstream = index.get(message)?.some(included);
+				const reason = upstream ? 'upstream message match' : 'no upstream message match';
+				const internal = !upstream && !/\s/.test(message) && /^[a-z_][\w:/.-]*$/.test(message);
 				add(location, surface, english, undefined, false, dynamic, internal ? 'identifier-like literal' : reason, internal ? 'false positive' : undefined);
 			}
 		}

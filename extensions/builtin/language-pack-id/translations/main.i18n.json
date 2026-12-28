@@ -7,6 +7,9 @@
 	],
 	"version": "1.0.0",
 	"contents": {
+		"vs/base/browser/ui/button/button": {
+			"button dropdown more actions": "Tindakan Lainnya..."
+		},
 		"vs/base/browser/ui/dialog/dialog": {
 			"dialogClose": "Tutup Dialog"
 		},
@@ -19,6 +22,8 @@
 			"label.preserveCaseToggle": "Pertahankan Huruf Besar/Kecil"
 		},
 		"vs/base/browser/ui/icons/iconSelectBox": {
+			"iconSelect.iconName": "Nama ikon: {0}",
+			"iconSelect.noResults": "Tidak ada hasil",
 			"iconSelect.placeholder": "Cari ikon",
 			"iconSelect.search": "Cari ikon"
 		},
@@ -26,11 +31,17 @@
 			"history.inputbox.hint.suffix.inparens": " ({0} untuk riwayat)",
 			"history.inputbox.hint.suffix.noparens": " atau {0} untuk riwayat"
 		},
+		"vs/base/browser/ui/menu/menubar": {
+			"mAppMenu": "Menu Aplikasi",
+			"mMore": "Lainnya"
+		},
 		"vs/base/browser/ui/toolbar/toolbar": {
 			"moreActions": "Tindakan Lainnya..."
 		},
 		"vs/base/browser/ui/tree/abstractTree": {
-			"not found": "Tidak ada hasil yang ditemukan."
+			"not found": "Tidak ada hasil yang ditemukan.",
+			"type to filter": "Ketik untuk memfilter",
+			"type to search": "Ketik untuk mencari"
 		},
 		"vs/base/common/date": {
 			"date.fromNow.days.plural": "{0} hari",
@@ -98,6 +109,20 @@
 			"error.moreErrors": "{0} ({1} kesalahan secara total)",
 			"nodeExceptionMessage": "Terjadi kesalahan sistem ({0})",
 			"stackTrace.format": "{0}: {1}"
+		},
+		"vs/base/common/keybindingLabels": {
+			"altKey": "Alt",
+			"altKey.long": "Alt",
+			"cmdKey.long": "Command",
+			"ctrlKey": "Ctrl",
+			"ctrlKey.long": "Control",
+			"optKey.long": "Option",
+			"shiftKey": "Shift",
+			"shiftKey.long": "Shift",
+			"superKey": "Super",
+			"superKey.long": "Super",
+			"windowsKey": "Windows",
+			"windowsKey.long": "Windows"
 		},
 		"vs/code/electron-main/app": {
 			"cancel": "&&Tidak",
@@ -5616,6 +5641,9 @@
 			"showFoldingControls.mouseover": "Kontrol pelipatan hanya terlihat saat kursor mouse berada di atasnya.",
 			"showFoldingControls.never": "Jangan pernah tampilkan kontrol pelipatan dan perkecil ukuran gutter."
 		},
+		"vs/workbench/contrib/notebook/browser/notebookAccessibleView": {
+			"notebook.accessibleView.cellOutputHeader": "Sel {0} dari {1}"
+		},
 		"vs/workbench/contrib/notebook/browser/notebookExtensionPoint": {
 			"Notebook id": "ID",
 			"Notebook mimetypes": "Mimetypes",
@@ -8625,6 +8653,9 @@
 		},
 		"vs/workbench/services/userDataProfile/browser/iconPicker": {
 			"changeIcon": "Ubah ikon"
+		},
+		"vs/workbench/services/userDataProfile/browser/iconSelectBox": {
+			"resetIcon": "Atur ulang ke default"
 		},
 		"vs/workbench/services/userDataProfile/browser/keybindingsResource": {
 			"keybindings": "Pintasan Papan Ketik"

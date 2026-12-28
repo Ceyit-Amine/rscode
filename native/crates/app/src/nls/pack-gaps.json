@@ -113,6 +113,9 @@
 			"defaultLayout": "Výchozí",
 			"unknownLayoutSettings": "Rozložení neexistuje."
 		},
+		"vs/workbench/contrib/notebook/browser/notebookAccessibleView": {
+			"notebook.accessibleView.cellOutputHeader": "Buňka {0} z {1}"
+		},
 		"vs/workbench/contrib/preferences/browser/preferencesRenderers": {
 			"layoutNotActive": "Rozložení tohoto souboru nastavení není aktivní. Pokud zde chcete změnit jeho nastavení, přepněte na toto rozložení.",
 			"unsupportedLayoutLanguageOverrideSetting": "Toto nastavení nelze použít, protože rozložení nemůže definovat hodnoty specifické pro jazyk.",
@@ -251,6 +254,9 @@
 		"vs/workbench/contrib/namedLayouts/browser/namedLayoutsService": {
 			"defaultLayout": "Standard",
 			"unknownLayoutSettings": "Das Layout ist nicht vorhanden."
+		},
+		"vs/workbench/contrib/notebook/browser/notebookAccessibleView": {
+			"notebook.accessibleView.cellOutputHeader": "Zelle {0} von {1}"
 		},
 		"vs/workbench/contrib/preferences/browser/preferencesRenderers": {
 			"layoutNotActive": "Das Layout dieser Einstellungsdatei ist nicht aktiv. Wechseln Sie zu diesem Layout, um seine Einstellungen hier zu ändern.",
@@ -391,6 +397,9 @@
 			"defaultLayout": "Predeterminado",
 			"unknownLayoutSettings": "El diseño no existe."
 		},
+		"vs/workbench/contrib/notebook/browser/notebookAccessibleView": {
+			"notebook.accessibleView.cellOutputHeader": "Celda {0} de {1}"
+		},
 		"vs/workbench/contrib/preferences/browser/preferencesRenderers": {
 			"layoutNotActive": "El diseño de este archivo de configuración no está activo. Cambie a ese diseño para modificar aquí su configuración.",
 			"unsupportedLayoutLanguageOverrideSetting": "No se puede aplicar esta configuración porque un diseño no puede definir valores específicos del lenguaje.",
@@ -529,6 +538,9 @@
 		"vs/workbench/contrib/namedLayouts/browser/namedLayoutsService": {
 			"defaultLayout": "Par défaut",
 			"unknownLayoutSettings": "La disposition n’existe pas."
+		},
+		"vs/workbench/contrib/notebook/browser/notebookAccessibleView": {
+			"notebook.accessibleView.cellOutputHeader": "Cellule {0} sur {1}"
 		},
 		"vs/workbench/contrib/preferences/browser/preferencesRenderers": {
 			"layoutNotActive": "La disposition de ce fichier de paramètres n’est pas active. Basculez vers cette disposition pour modifier ses paramètres ici.",
@@ -669,6 +681,9 @@
 			"defaultLayout": "Predefinito",
 			"unknownLayoutSettings": "Il layout non esiste."
 		},
+		"vs/workbench/contrib/notebook/browser/notebookAccessibleView": {
+			"notebook.accessibleView.cellOutputHeader": "Cella {0} di {1}"
+		},
 		"vs/workbench/contrib/preferences/browser/preferencesRenderers": {
 			"layoutNotActive": "Il layout di questo file di impostazioni non è attivo. Passare a tale layout per modificarne qui le impostazioni.",
 			"unsupportedLayoutLanguageOverrideSetting": "Non è possibile applicare questa impostazione perché un layout non può definire valori specifici del linguaggio.",
@@ -807,6 +822,9 @@
 		"vs/workbench/contrib/namedLayouts/browser/namedLayoutsService": {
 			"defaultLayout": "既定",
 			"unknownLayoutSettings": "レイアウトが存在しません。"
+		},
+		"vs/workbench/contrib/notebook/browser/notebookAccessibleView": {
+			"notebook.accessibleView.cellOutputHeader": "セル {0}/{1}"
 		},
 		"vs/workbench/contrib/preferences/browser/preferencesRenderers": {
 			"layoutNotActive": "この設定ファイルのレイアウトはアクティブではありません。ここで設定を変更するには、そのレイアウトに切り替えてください。",
@@ -947,6 +965,9 @@
 			"defaultLayout": "기본값",
 			"unknownLayoutSettings": "레이아웃이 없습니다."
 		},
+		"vs/workbench/contrib/notebook/browser/notebookAccessibleView": {
+			"notebook.accessibleView.cellOutputHeader": "셀 {0}/{1}"
+		},
 		"vs/workbench/contrib/preferences/browser/preferencesRenderers": {
 			"layoutNotActive": "이 설정 파일의 레이아웃이 활성 상태가 아닙니다. 여기에서 설정을 변경하려면 해당 레이아웃으로 전환하세요.",
 			"unsupportedLayoutLanguageOverrideSetting": "레이아웃은 언어별 값을 정의할 수 없으므로 이 설정을 적용할 수 없습니다.",
@@ -1085,6 +1106,9 @@
 		"vs/workbench/contrib/namedLayouts/browser/namedLayoutsService": {
 			"defaultLayout": "Domyślny",
 			"unknownLayoutSettings": "Układ nie istnieje."
+		},
+		"vs/workbench/contrib/notebook/browser/notebookAccessibleView": {
+			"notebook.accessibleView.cellOutputHeader": "Komórka {0} z {1}"
 		},
 		"vs/workbench/contrib/preferences/browser/preferencesRenderers": {
 			"layoutNotActive": "Układ tego pliku ustawień nie jest aktywny. Przełącz na ten układ, aby zmienić tutaj jego ustawienia.",
@@ -1225,6 +1249,9 @@
 			"defaultLayout": "Padrão",
 			"unknownLayoutSettings": "O layout não existe."
 		},
+		"vs/workbench/contrib/notebook/browser/notebookAccessibleView": {
+			"notebook.accessibleView.cellOutputHeader": "Célula {0} de {1}"
+		},
 		"vs/workbench/contrib/preferences/browser/preferencesRenderers": {
 			"layoutNotActive": "O layout deste arquivo de configurações não está ativo. Alterne para o layout para alterar as configurações dele aqui.",
 			"unsupportedLayoutLanguageOverrideSetting": "Não é possível aplicar esta configuração porque um layout não pode definir valores específicos de linguagem.",
@@ -1363,6 +1390,9 @@
 		"vs/workbench/contrib/namedLayouts/browser/namedLayoutsService": {
 			"defaultLayout": "По умолчанию",
 			"unknownLayoutSettings": "Макет не существует."
+		},
+		"vs/workbench/contrib/notebook/browser/notebookAccessibleView": {
+			"notebook.accessibleView.cellOutputHeader": "Ячейка {0} из {1}"
 		},
 		"vs/workbench/contrib/preferences/browser/preferencesRenderers": {
 			"layoutNotActive": "Макет этого файла параметров не активен. Переключитесь на этот макет, чтобы изменить его параметры здесь.",
@@ -1503,6 +1533,9 @@
 			"defaultLayout": "Varsayılan",
 			"unknownLayoutSettings": "Düzen mevcut değil."
 		},
+		"vs/workbench/contrib/notebook/browser/notebookAccessibleView": {
+			"notebook.accessibleView.cellOutputHeader": "Hücre {0}/{1}"
+		},
 		"vs/workbench/contrib/preferences/browser/preferencesRenderers": {
 			"layoutNotActive": "Bu ayar dosyasının düzeni etkin değil. Ayarlarını burada değiştirmek için o düzene geçin.",
 			"unsupportedLayoutLanguageOverrideSetting": "Bir düzen dile özgü değerler tanımlayamadığından bu ayar uygulanamaz.",
@@ -1642,6 +1675,9 @@
 			"defaultLayout": "默认",
 			"unknownLayoutSettings": "布局不存在。"
 		},
+		"vs/workbench/contrib/notebook/browser/notebookAccessibleView": {
+			"notebook.accessibleView.cellOutputHeader": "第 {0} 个单元格，共 {1} 个"
+		},
 		"vs/workbench/contrib/preferences/browser/preferencesRenderers": {
 			"layoutNotActive": "此设置文件的布局未处于活动状态。请切换到该布局以在此处更改其设置。",
 			"unsupportedLayoutLanguageOverrideSetting": "无法应用此设置，因为布局不能定义特定于语言的值。",
@@ -1780,6 +1816,9 @@
 		"vs/workbench/contrib/namedLayouts/browser/namedLayoutsService": {
 			"defaultLayout": "預設",
 			"unknownLayoutSettings": "版面配置不存在。"
+		},
+		"vs/workbench/contrib/notebook/browser/notebookAccessibleView": {
+			"notebook.accessibleView.cellOutputHeader": "第 {0} 個儲存格，共 {1} 個"
 		},
 		"vs/workbench/contrib/preferences/browser/preferencesRenderers": {
 			"layoutNotActive": "此設定檔案的版面配置不在使用中。請切換至該版面配置，以在此變更其設定。",

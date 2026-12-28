@@ -181,8 +181,8 @@ impl IconSelectBox {
     /// The `showIconInfo` label: "Icon name: <id>" with the search's match in the id, empty without a focused icon.
     fn icon_info(&self) -> (String, Vec<std::ops::Range<usize>>) {
         let Some(icon) = self.focused.and_then(|index| self.rendered.get(index)) else { return (String::new(), Vec::new()) };
-        let label = format!("Icon name: {icon}");
-        let offset = label.len() - icon.len();
+        let label = crate::nls::localize_args("vs/base/browser/ui/icons/iconSelectBox#iconSelect.iconName", "Icon name: {0}", &[icon]);
+        let offset = label.rfind(&**icon).expect("the message has the icon's id");
         let query = self.search.value.to_lowercase();
         let highlights = match icon.find(&query) {
             Some(start) if !query.is_empty() => vec![offset + start..offset + start + query.len()],
@@ -423,7 +423,7 @@ impl Workbench {
             .rounded(px(4.))
             .text_color(foreground)
             .hover(|button| button.bg(self.color("list.hoverBackground")))
-            .child("Reset to default")
+            .child(crate::nls::localize_args("vs/workbench/services/userDataProfile/browser/iconSelectBox#resetIcon", "Reset to Default", &[]))
             .on_click(cx.listener(|workbench, _, window, cx| workbench.select_icon(None, window, cx)));
         let container = div()
             .mx(px(15.))

@@ -56,6 +56,9 @@ if (import.meta.main) {
 	writeMessageWhitespace(written, index);
 	const packs = [...(await Promise.all(packIds.map(languagePack))), ...ownPacks];
 
+	const missing = missingTexts(sources, packs.map(pack => ({ locale: pack.locale, contents: withGaps(pack.contents, packGaps[pack.locale]) })));
+	if (missing.length) throw new Error(`keys without a text in a language:\n${missing.join('\n')}`);
+
 	const rows = packs.map(pack => ({
 		label: pack.name,
 		done: coverage(sites, withGaps(pack.contents, packGaps[pack.locale])).translated,
@@ -180,6 +183,16 @@ async function languagePack(id: string) {
 	const main = localization.translations.find((translation: { id: string }) => translation.id === 'vscode').path.replace(/^\.\//, '');
 	const contents: Record<string, Record<string, string>> = JSON.parse(unzip(vsix, `extension/${main}`)).contents;
 	return { name: localization.localizedLanguageName, locale: localization.languageId, version: manifest.version, contents };
+}
+
+// The keys the sources name that a language has no text for, whether or not the inventory counts their use.
+export function missingTexts(sources: { text: string }[], packs: { locale: string; contents: Record<string, Record<string, string>> }[]) {
+	const keys = new Set(sources.flatMap(({ text }) => [...text.matchAll(/"((?:vs|rscode)\/[\w/.-]+#[^"{}]+)"/g)].map(match => match[1])));
+	return [...keys].flatMap(id => {
+		const [module, key] = [id.slice(0, id.indexOf('#')), id.slice(id.indexOf('#') + 1)];
+		const locales = packs.filter(pack => !pack.contents[module]?.[key]).map(pack => pack.locale);
+		return locales.length ? [`${id}: ${locales.join(', ')}`] : [];
+	});
 }
 
 // app/src/nls.rs `fill_gaps`: a text of the pack wins.

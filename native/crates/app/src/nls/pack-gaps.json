@@ -214,7 +214,9 @@
 			"appearanceColor.yellow": "Žlutá"
 		},
 		"vs/workbench/contrib/accessibility/browser/accessibilityConfiguration": {
-			"verbosity.appearanceCustomization.description": "Poskytuje informace o přístupu k nápovědě k přístupnosti, když má fokus vysouvací panel pro přizpůsobení vzhledu."
+			"verbosity.appearanceCustomization.description": "Poskytuje informace o přístupu k nápovědě k přístupnosti, když má fokus vysouvací panel pro přizpůsobení vzhledu.",
+			"verbosity.sessionPorts": "Zadejte informace o tom, jak získat přístup k nápovědě pro usnadnění přístupu pro přesměrované porty relace, když jsou zaměřené.",
+			"verbosity.sessionWorkspaceEditor": "Zadejte informace o tom, jak používat editor pracovního prostoru, když je zaměřený."
 		},
 		"vs/workbench/contrib/accessibility/browser/editorAccessibilityHelp": {
 			"editor.groupKeyRepeat": "Po dobu jedné sekundy od okamžiku, kdy výchozí klávesová zkratka Ctrl+K Ctrl+šipka (v systému macOS Cmd+K Cmd+šipka) přesune fokus na skupinu editorů nebo Ctrl+K šipka (v systému macOS Cmd+K šipka) skupinu přesune, zopakuje akci ve směru šipky Ctrl+šipka (v systému macOS Cmd+šipka), respektive samotná šipka, a každé opakování spustí sekundu znovu. Přemapovaná klávesová zkratka toto chování nespustí."
@@ -521,7 +523,9 @@
 			"appearanceColor.yellow": "Gelb"
 		},
 		"vs/workbench/contrib/accessibility/browser/accessibilityConfiguration": {
-			"verbosity.appearanceCustomization.description": "Informiert darüber, wie die Hilfe zur Barrierefreiheit geöffnet wird, wenn das Flyout zum Anpassen der Darstellung den Fokus hat."
+			"verbosity.appearanceCustomization.description": "Informiert darüber, wie die Hilfe zur Barrierefreiheit geöffnet wird, wenn das Flyout zum Anpassen der Darstellung den Fokus hat.",
+			"verbosity.sessionPorts": "Stellt Informationen darüber bereit, wie Sie auf die Hilfe zur Barrierefreiheit der weitergeleiteten Ports einer Sitzung zugreifen, wenn sie den Fokus haben.",
+			"verbosity.sessionWorkspaceEditor": "Stellt Informationen zur Verwendung des Arbeitsbereichs-Editors bereit, wenn er den Fokus hat."
 		},
 		"vs/workbench/contrib/accessibility/browser/editorAccessibilityHelp": {
 			"editor.groupKeyRepeat": "Nachdem die Standardtastenkombination STRG+K STRG+Pfeil (CMD+K CMD+Pfeil unter macOS) eine Editorgruppe fokussiert oder STRG+K Pfeil (CMD+K Pfeil unter macOS) eine verschoben hat, wiederholt eine Sekunde lang STRG+Pfeil (CMD+Pfeil unter macOS) bzw. ein Pfeil allein die Aktion in Richtung dieses Pfeils, und jede Wiederholung startet die Sekunde neu. Eine neu zugewiesene Tastenkombination löst dies nicht aus."
@@ -828,7 +832,9 @@
 			"appearanceColor.yellow": "Amarillo"
 		},
 		"vs/workbench/contrib/accessibility/browser/accessibilityConfiguration": {
-			"verbosity.appearanceCustomization.description": "Proporciona información sobre cómo acceder a la ayuda de accesibilidad cuando el control flotante de personalización de la apariencia tiene el foco."
+			"verbosity.appearanceCustomization.description": "Proporciona información sobre cómo acceder a la ayuda de accesibilidad cuando el control flotante de personalización de la apariencia tiene el foco.",
+			"verbosity.sessionPorts": "Proporciona información sobre cómo acceder a la ayuda de accesibilidad de los puertos reenviados de una sesión cuando tienen el foco.",
+			"verbosity.sessionWorkspaceEditor": "Proporciona información sobre cómo usar el editor del área de trabajo cuando tiene el foco."
 		},
 		"vs/workbench/contrib/accessibility/browser/editorAccessibilityHelp": {
 			"editor.groupKeyRepeat": "Durante un segundo después de que el método abreviado predeterminado Ctrl+K Ctrl+flecha (Cmd+K Cmd+flecha en macOS) enfoque un grupo de editores, o de que Ctrl+K flecha (Cmd+K flecha en macOS) mueva uno, Ctrl+flecha (Cmd+flecha en macOS) o una flecha sola, respectivamente, repite la acción en la dirección de esa flecha, y cada repetición reinicia el segundo; un método abreviado reasignado no inicia este comportamiento."
@@ -1135,7 +1141,9 @@
 			"appearanceColor.yellow": "Jaune"
 		},
 		"vs/workbench/contrib/accessibility/browser/accessibilityConfiguration": {
-			"verbosity.appearanceCustomization.description": "Fournit des informations sur l’accès à l’aide sur l’accessibilité lorsque le menu volant de personnalisation de l’apparence a le focus."
+			"verbosity.appearanceCustomization.description": "Fournit des informations sur l’accès à l’aide sur l’accessibilité lorsque le menu volant de personnalisation de l’apparence a le focus.",
+			"verbosity.sessionPorts": "Fournit des informations sur la manière d’accéder à l’aide sur l’accessibilité des ports transférés d’une session lorsqu’ils ont le focus.",
+			"verbosity.sessionWorkspaceEditor": "Fournit des informations sur l’utilisation de l’éditeur d’espace de travail lorsqu’il a le focus."
 		},
 		"vs/workbench/contrib/accessibility/browser/editorAccessibilityHelp": {
 			"editor.groupKeyRepeat": "Pendant une seconde après que le raccourci par défaut Ctrl+K Ctrl+flèche (Cmd+K Cmd+flèche sur macOS) a mis le focus sur un groupe d’éditeurs, ou que Ctrl+K flèche (Cmd+K flèche sur macOS) en a déplacé un, Ctrl+flèche (Cmd+flèche sur macOS) ou une flèche seule, respectivement, répète l’action dans la direction de cette flèche, et chaque répétition relance la seconde ; un raccourci remappé ne déclenche pas ce comportement."
@@ -1442,7 +1450,9 @@
 			"appearanceColor.yellow": "Giallo"
 		},
 		"vs/workbench/contrib/accessibility/browser/accessibilityConfiguration": {
-			"verbosity.appearanceCustomization.description": "Fornisce informazioni su come accedere alla Guida all'accessibilità quando lo stato attivo è sul riquadro a comparsa di personalizzazione dell'aspetto."
+			"verbosity.appearanceCustomization.description": "Fornisce informazioni su come accedere alla Guida all'accessibilità quando lo stato attivo è sul riquadro a comparsa di personalizzazione dell'aspetto.",
+			"verbosity.sessionPorts": "Fornire informazioni su come accedere alla Guida sull'accessibilità delle porte inoltrate di una sessione quando hanno lo stato attivo.",
+			"verbosity.sessionWorkspaceEditor": "Fornire informazioni su come usare l'editor dell'area di lavoro quando ha lo stato attivo."
 		},
 		"vs/workbench/contrib/accessibility/browser/editorAccessibilityHelp": {
 			"editor.groupKeyRepeat": "Per un secondo dopo che il tasto di scelta rapida predefinito CTRL+K CTRL+freccia (CMD+K CMD+freccia in macOS) ha impostato lo stato attivo su un gruppo di editor, o che CTRL+K freccia (CMD+K freccia in macOS) ne ha spostato uno, rispettivamente CTRL+freccia (CMD+freccia in macOS) o una sola freccia ripete l'operazione nella direzione di tale freccia, e ogni ripetizione riavvia il secondo. Un tasto di scelta rapida riassegnato non avvia questo comportamento."
@@ -1749,7 +1759,9 @@
 			"appearanceColor.yellow": "黄"
 		},
 		"vs/workbench/contrib/accessibility/browser/accessibilityConfiguration": {
-			"verbosity.appearanceCustomization.description": "外観のカスタマイズ ポップアップにフォーカスがあるときに、アクセシビリティのヘルプにアクセスする方法に関する情報を提供します。"
+			"verbosity.appearanceCustomization.description": "外観のカスタマイズ ポップアップにフォーカスがあるときに、アクセシビリティのヘルプにアクセスする方法に関する情報を提供します。",
+			"verbosity.sessionPorts": "セッションの転送されたポートにフォーカスがあるときに、そのアクセシビリティ ヘルプにアクセスする方法に関する情報を提供します。",
+			"verbosity.sessionWorkspaceEditor": "ワークスペース エディターにフォーカスがあるときに、その使用方法に関する情報を提供します。"
 		},
 		"vs/workbench/contrib/accessibility/browser/editorAccessibilityHelp": {
 			"editor.groupKeyRepeat": "既定のショートカット Ctrl+K Ctrl+方向キー (macOS では Cmd+K Cmd+方向キー) でエディター グループにフォーカスするか、Ctrl+K 方向キー (macOS では Cmd+K 方向キー) でグループを移動してから 1 秒間は、それぞれ Ctrl+方向キー (macOS では Cmd+方向キー) または方向キーのみで、その方向に操作が再度実行され、繰り返すたびに 1 秒が再開されます。再マップされたショートカットではこの動作は開始されません。"
@@ -2056,7 +2068,9 @@
 			"appearanceColor.yellow": "노란색"
 		},
 		"vs/workbench/contrib/accessibility/browser/accessibilityConfiguration": {
-			"verbosity.appearanceCustomization.description": "모양 사용자 지정 플라이아웃에 포커스가 있을 때 접근성 도움말에 액세스하는 방법에 대한 정보를 제공합니다."
+			"verbosity.appearanceCustomization.description": "모양 사용자 지정 플라이아웃에 포커스가 있을 때 접근성 도움말에 액세스하는 방법에 대한 정보를 제공합니다.",
+			"verbosity.sessionPorts": "세션의 전달된 포트에 포커스가 있을 때 접근성 도움말에 액세스하는 방법에 대한 정보를 제공합니다.",
+			"verbosity.sessionWorkspaceEditor": "작업 영역 편집기에 포커스가 있을 때 사용하는 방법에 대한 정보를 제공합니다."
 		},
 		"vs/workbench/contrib/accessibility/browser/editorAccessibilityHelp": {
 			"editor.groupKeyRepeat": "기본 바로 가기 Ctrl+K Ctrl+화살표(macOS에서는 Cmd+K Cmd+화살표)로 편집기 그룹에 포커스를 두거나 Ctrl+K 화살표(macOS에서는 Cmd+K 화살표)로 그룹을 이동한 후 1초 동안 각각 Ctrl+화살표(macOS에서는 Cmd+화살표) 또는 화살표만 누르면 해당 화살표 방향으로 작업이 반복되며, 반복할 때마다 1초가 다시 시작됩니다. 다시 매핑된 바로 가기는 이 동작을 시작하지 않습니다."
@@ -2363,7 +2377,9 @@
 			"appearanceColor.yellow": "Żółty"
 		},
 		"vs/workbench/contrib/accessibility/browser/accessibilityConfiguration": {
-			"verbosity.appearanceCustomization.description": "Podaj informacje o dostępie do pomocy ułatwień dostępu, gdy fokus jest na okienku dostosowywania wyglądu."
+			"verbosity.appearanceCustomization.description": "Podaj informacje o dostępie do pomocy ułatwień dostępu, gdy fokus jest na okienku dostosowywania wyglądu.",
+			"verbosity.sessionPorts": "Podaj informacje o tym, jak uzyskać dostęp do pomocy ułatwień dostępu przekazywanych portów sesji, gdy jest na nich fokus.",
+			"verbosity.sessionWorkspaceEditor": "Podaj informacje o tym, jak korzystać z edytora obszaru roboczego, gdy jest na nim fokus."
 		},
 		"vs/workbench/contrib/accessibility/browser/editorAccessibilityHelp": {
 			"editor.groupKeyRepeat": "Przez sekundę po tym, jak domyślny skrót Ctrl+K Ctrl+strzałka (Cmd+K Cmd+strzałka w systemie macOS) ustawi fokus na grupie edytorów lub Ctrl+K strzałka (Cmd+K strzałka w systemie macOS) ją przeniesie, odpowiednio Ctrl+strzałka (Cmd+strzałka w systemie macOS) lub sama strzałka powtarza tę czynność w kierunku strzałki, a każde powtórzenie zaczyna odliczanie sekundy od nowa; zmieniony skrót nie uruchamia tego zachowania."
@@ -2670,7 +2686,9 @@
 			"appearanceColor.yellow": "Amarelo"
 		},
 		"vs/workbench/contrib/accessibility/browser/accessibilityConfiguration": {
-			"verbosity.appearanceCustomization.description": "Fornece informações sobre como acessar a ajuda de acessibilidade quando o menu suspenso de personalização da aparência está em foco."
+			"verbosity.appearanceCustomization.description": "Fornece informações sobre como acessar a ajuda de acessibilidade quando o menu suspenso de personalização da aparência está em foco.",
+			"verbosity.sessionPorts": "Forneça informações sobre como acessar a ajuda de acessibilidade das portas encaminhadas de uma sessão quando elas estiverem em foco.",
+			"verbosity.sessionWorkspaceEditor": "Forneça informações sobre como usar o editor do espaço de trabalho quando ele estiver em foco."
 		},
 		"vs/workbench/contrib/accessibility/browser/editorAccessibilityHelp": {
 			"editor.groupKeyRepeat": "Por um segundo depois que o atalho padrão Ctrl+K Ctrl+seta (Cmd+K Cmd+seta no macOS) coloca um grupo de editores em foco, ou que Ctrl+K seta (Cmd+K seta no macOS) move um grupo, Ctrl+seta (Cmd+seta no macOS) ou apenas uma seta, respectivamente, repete a ação na direção dessa seta, e cada repetição reinicia o segundo; um atalho remapeado não inicia esse comportamento."
@@ -2977,7 +2995,9 @@
 			"appearanceColor.yellow": "Желтый"
 		},
 		"vs/workbench/contrib/accessibility/browser/accessibilityConfiguration": {
-			"verbosity.appearanceCustomization.description": "Предоставляет сведения о том, как открыть справку по специальным возможностям, когда фокус находится на всплывающей панели настройки внешнего вида."
+			"verbosity.appearanceCustomization.description": "Предоставляет сведения о том, как открыть справку по специальным возможностям, когда фокус находится на всплывающей панели настройки внешнего вида.",
+			"verbosity.sessionPorts": "Укажите сведения о том, как получить доступ к справке по специальным возможностям для перенаправленных портов сеанса, когда они находятся в фокусе.",
+			"verbosity.sessionWorkspaceEditor": "Укажите сведения о том, как использовать редактор рабочей области, когда он находится в фокусе."
 		},
 		"vs/workbench/contrib/accessibility/browser/editorAccessibilityHelp": {
 			"editor.groupKeyRepeat": "В течение секунды после того, как стандартное сочетание клавиш CTRL+K CTRL+стрелка (CMD+K CMD+стрелка в macOS) переводит фокус на группу редакторов или CTRL+K стрелка (CMD+K стрелка в macOS) перемещает ее, соответственно CTRL+стрелка (CMD+стрелка в macOS) или одна стрелка повторяет действие в направлении этой стрелки, и каждое повторение отсчитывает секунду заново; переназначенное сочетание клавиш не запускает это поведение."
@@ -3284,7 +3304,9 @@
 			"appearanceColor.yellow": "Sarı"
 		},
 		"vs/workbench/contrib/accessibility/browser/accessibilityConfiguration": {
-			"verbosity.appearanceCustomization.description": "Görünüm özelleştirme açılır öğesine odaklanıldığında erişilebilirlik yardımına nasıl erişileceği hakkında bilgi sağlar."
+			"verbosity.appearanceCustomization.description": "Görünüm özelleştirme açılır öğesine odaklanıldığında erişilebilirlik yardımına nasıl erişileceği hakkında bilgi sağlar.",
+			"verbosity.sessionPorts": "Bir oturumun iletilen bağlantı noktalarına odaklanıldığında erişilebilirlik yardımına nasıl erişileceği hakkında bilgi sağlayın.",
+			"verbosity.sessionWorkspaceEditor": "Çalışma alanı düzenleyicisine odaklanıldığında nasıl kullanılacağı hakkında bilgi sağlayın."
 		},
 		"vs/workbench/contrib/accessibility/browser/editorAccessibilityHelp": {
 			"editor.groupKeyRepeat": "Varsayılan Ctrl+K Ctrl+ok kısayolu (macOS'ta Cmd+K Cmd+ok) bir düzenleyici grubuna odaklandıktan veya Ctrl+K ok (macOS'ta Cmd+K ok) bir grubu taşıdıktan sonraki bir saniye boyunca, sırasıyla Ctrl+ok (macOS'ta Cmd+ok) veya tek başına ok, işlemi o okun yönünde yineler ve her yineleme saniyeyi yeniden başlatır; yeniden eşlenen bir kısayol bunu başlatmaz."
@@ -3591,7 +3613,9 @@
 			"appearanceColor.yellow": "黄色"
 		},
 		"vs/workbench/contrib/accessibility/browser/accessibilityConfiguration": {
-			"verbosity.appearanceCustomization.description": "提供有关焦点位于外观自定义浮出控件时如何访问辅助功能帮助的信息。"
+			"verbosity.appearanceCustomization.description": "提供有关焦点位于外观自定义浮出控件时如何访问辅助功能帮助的信息。",
+			"verbosity.sessionPorts": "提供有关在会话的转发端口聚焦时如何访问其辅助功能帮助的信息。",
+			"verbosity.sessionWorkspaceEditor": "提供有关在工作区编辑器聚焦时如何使用它的信息。"
 		},
 		"vs/workbench/contrib/accessibility/browser/editorAccessibilityHelp": {
 			"editor.groupKeyRepeat": "默认快捷键 Ctrl+K Ctrl+箭头(macOS 上为 Cmd+K Cmd+箭头)聚焦编辑器组，或 Ctrl+K 箭头(macOS 上为 Cmd+K 箭头)移动编辑器组后的一秒内，分别按 Ctrl+箭头(macOS 上为 Cmd+箭头)或仅按箭头，会朝该箭头方向再次执行操作，且每次重复都会重新开始计时；重新映射的快捷键不会启动此行为。"
@@ -3898,7 +3922,9 @@
 			"appearanceColor.yellow": "黃色"
 		},
 		"vs/workbench/contrib/accessibility/browser/accessibilityConfiguration": {
-			"verbosity.appearanceCustomization.description": "提供當焦點位於外觀自訂飛出視窗時，如何存取協助工具說明的相關資訊。"
+			"verbosity.appearanceCustomization.description": "提供當焦點位於外觀自訂飛出視窗時，如何存取協助工具說明的相關資訊。",
+			"verbosity.sessionPorts": "提供當工作階段的轉送連接埠成為焦點時，如何存取其協助工具說明的資訊。",
+			"verbosity.sessionWorkspaceEditor": "提供當工作區編輯器成為焦點時，如何使用它的資訊。"
 		},
 		"vs/workbench/contrib/accessibility/browser/editorAccessibilityHelp": {
 			"editor.groupKeyRepeat": "預設快速鍵 Ctrl+K Ctrl+方向鍵 (macOS 上為 Cmd+K Cmd+方向鍵) 將焦點移至編輯器群組，或 Ctrl+K 方向鍵 (macOS 上為 Cmd+K 方向鍵) 移動群組之後的一秒內，分別按 Ctrl+方向鍵 (macOS 上為 Cmd+方向鍵) 或單獨按方向鍵，會朝該方向再次執行動作，且每次重複都會重新計算一秒；重新對應的快速鍵不會啟動此行為。"

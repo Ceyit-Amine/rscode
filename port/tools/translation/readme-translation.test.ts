@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { inventory, unescape } from './translation-inventory.ts';
-import { coverage, indexMessages, ownLanguagePacks, packGaps, portStrings, validTranslation, withGaps } from './readme-translation.ts';
+import { coverage, indexMessages, missingTexts, ownLanguagePacks, packGaps, portStrings, validTranslation, withGaps } from './readme-translation.ts';
 
 const chat = 'vs/workbench/contrib/chat/browser/actions';
 const files = 'vs/workbench/contrib/files/browser/actions';
@@ -108,6 +108,11 @@ test("the port's own messages have one English text each and a translation with 
 			expect([locale, id, args(text)]).toEqual([locale, id, args(english.get(id) ?? '')]);
 		}
 	}
+});
+
+test('a key without a text in a language is reported, a key built at run time is not', () => {
+	const source = { text: 'localize_key(Some("vs/a#b.c"), "B"); localize_key(Some("vs/a#d"), "D"); format!("vs/a#{key}")' };
+	expect(missingTexts([source], [{ locale: 'pl', contents: { 'vs/a': { 'b.c': 'B', d: 'D' } } }, { locale: 'nb', contents: { 'vs/a': { d: 'D' } } }])).toEqual(['vs/a#b.c: nb']);
 });
 
 test('a reviewed literal is excluded only in its own declaration', () => {

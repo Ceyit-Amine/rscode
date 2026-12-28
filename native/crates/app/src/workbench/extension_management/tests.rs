@@ -456,8 +456,10 @@ fn a_store_that_cannot_install_is_named_in_the_display_language() {
         (InstallError::StoreDisabled(id.clone(), store.clone()), "Die Erweiterung „a.b“ kann nicht installiert werden, weil ihr Store „Meins“ deaktiviert ist."),
         (InstallError::StoreRemoved(id.clone(), store), "Die Erweiterung „a.b“ kann nicht installiert werden, weil ihr Store „Meins“ entfernt wurde."),
         (InstallError::NoStore(id.clone()), "Die Erweiterung „a.b“ kann nicht installiert werden, weil kein Erweiterungsstore aktiviert ist. Aktivieren Sie einen unter „Erweiterungen: Stores verwalten...“"),
-        (InstallError::SourceChanged(id), "Die Quelle von „a.b“ hat sich geändert oder wurde deaktiviert."),
+        (InstallError::SourceChanged(id.clone()), "Die Quelle von „a.b“ hat sich geändert oder wurde deaktiviert."),
     ] {
         assert_eq!(super::install_error(&error.into()), message);
     }
+    // The error itself stays English, for a caller without the pack.
+    assert_eq!(InstallError::NotFound(id, None).to_string(), "The extension 'a.b' cannot be installed because it was not found.");
 }

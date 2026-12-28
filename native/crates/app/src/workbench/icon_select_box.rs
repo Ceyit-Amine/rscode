@@ -182,10 +182,11 @@ impl IconSelectBox {
     fn icon_info(&self) -> (String, Vec<std::ops::Range<usize>>) {
         let Some(icon) = self.focused.and_then(|index| self.rendered.get(index)) else { return (String::new(), Vec::new()) };
         let label = crate::nls::localize_args("vs/base/browser/ui/icons/iconSelectBox#iconSelect.iconName", "Icon name: {0}", &[icon]);
-        let offset = label.rfind(&**icon).expect("the message has the icon's id");
+        // `highlighted_label` counts characters; an installed pack's text can lack the id.
+        let offset = label.rfind(&**icon).map(|at| label[..at].chars().count());
         let query = self.search.value.to_lowercase();
-        let highlights = match icon.find(&query) {
-            Some(start) if !query.is_empty() => vec![offset + start..offset + start + query.len()],
+        let highlights = match (offset, icon.find(&query)) {
+            (Some(offset), Some(start)) if !query.is_empty() => vec![offset + start..offset + start + query.len()],
             _ => Vec::new(),
         };
         (label, highlights)

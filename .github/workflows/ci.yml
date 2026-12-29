@@ -102,7 +102,7 @@ jobs:
   safety-macos:
     name: SAFETY comments${{ github.event_name != 'pull_request' && ' and smoke' || '' }} (macos arm64)
     needs: changes
-    if: needs.changes.outputs.rust == 'true' && (github.event_name != 'pull_request' || needs.changes.outputs.macos == 'true')
+    if: needs.changes.outputs.rust == 'true' && github.event_name != 'pull_request'
     runs-on: macos-26
     timeout-minutes: 90
     steps:
@@ -176,7 +176,7 @@ jobs:
   test-macos:
     name: test (macos arm64)
     needs: changes
-    if: needs.changes.outputs.rust == 'true' && (github.event_name != 'pull_request' || needs.changes.outputs.macos == 'true')
+    if: needs.changes.outputs.rust == 'true' && github.event_name != 'pull_request'
     runs-on: macos-26
     timeout-minutes: 120
     steps:

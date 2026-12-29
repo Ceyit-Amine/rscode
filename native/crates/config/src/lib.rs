@@ -18,3 +18,8 @@ pub mod service;
 pub mod uri;
 pub mod variables;
 pub mod workspace;
+
+#[test]
+fn planted_failure() {
+    panic!("planted for the CI check");
+}

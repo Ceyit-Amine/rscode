@@ -1,0 +1,14 @@
+#!/bin/bash
+# Cargo's test runner in ci.yml (CARGO_TARGET_<triple>_RUNNER). TEST_SHARD=2/3 runs every third test of the binary's own
+# list from the second on, so the shards together run each test once.
+set -euo pipefail
+shard=${TEST_SHARD%/*}
+shards=${TEST_SHARD#*/}
+list=$("$1" --list --format terse)
+tests=()
+while IFS= read -r name; do
+  tests+=("$name")
+done < <(awk -v shard="$shard" -v shards="$shards" 'sub(/: test$/, "") && ++n % shards == shard % shards' <<<"$list")
+if [[ ${#tests[@]} -gt 0 ]]; then
+  "$@" --exact "${tests[@]}"
+fi

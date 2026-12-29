@@ -25,7 +25,8 @@ jobs:
           gh api --paginate --slurp \
             "/repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
             > "${RUNNER_TEMP}/releases.json"
-          python3 - "${RUNNER_TEMP}/releases.json" .github/ISSUE_TEMPLATE/bug_report.yml <<'PY'
+          # -I: without it a json.py in the repository root would run here, next to the deploy key.
+          python3 -I - "${RUNNER_TEMP}/releases.json" .github/ISSUE_TEMPLATE/bug_report.yml <<'PY'
           import json
           import sys
           from pathlib import Path

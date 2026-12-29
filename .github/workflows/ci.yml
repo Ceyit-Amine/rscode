@@ -168,7 +168,6 @@ jobs:
         env:
           CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: ${{ github.workspace }}/port/tools/ci/test-shard
           TEST_SHARD: ${{ matrix.shard }}
-          RUSTC_WORKSPACE_WRAPPER: ${{ github.workspace }}/port/tools/ci/rustc-threads
         # The dialog, keyboard and system-wide keybinding tests open X11 windows; GPUI's headless renderer uses Mesa's Vulkan.
         run: xvfb-run -a -s '-screen 0 1600x1000x24' cargo test --workspace --locked --no-fail-fast --lib --bins --tests
 

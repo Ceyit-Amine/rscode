@@ -1,6 +1,0 @@
-#!/bin/bash
-# RUSTC_WORKSPACE_WRAPPER for one measurement: the parallel front end for the app crate alone.
-case " $* " in
-  *" --crate-name rscode "*) RUSTC_BOOTSTRAP=1 exec "$@" -Zthreads=4 ;;
-esac
-exec "$@"

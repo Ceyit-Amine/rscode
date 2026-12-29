@@ -57,7 +57,7 @@ check() {
   local found=
   # A tool that is there but fails shows its own error: rustup without write access, xcodebuild without the full Xcode.
   if command -v "${3%% *}" >/dev/null; then
-    found=$($3 | grep -Eo '[0-9]+(\.[0-9]+)+' | head -n 1) || true
+    found=$($3 | grep -Eo '[0-9]+(\.[0-9]+)+' | head -n 1) || found=
   fi
   if [[ $(printf '%s\n' "$2" "$found" | sort -V | head -n 1) != "$2" ]]; then
     missing+=("$1 $2 or newer${found:+, found $found}: $4")
@@ -68,8 +68,8 @@ check_linux_libraries() {
   local modules='alsa dbus-1 fontconfig freetype2 krb5 libsecret-1 libzstd openssl wayland-client webkit2gtk-4.1 x11-xcb xcb xkbcommon-x11 xkbfile'
   # hash needs every name it gets; command -v is content with one.
   # shellcheck disable=SC2086 # one argument per module
-  if ! { hash clang g++ make python3 unzip && pkg-config --exists $modules; } >/dev/null 2>&1; then
-    missing+=('Libraries and compilers, by their Debian and Ubuntu names: sudo apt-get install -y build-essential clang pkg-config python3 unzip libasound2-dev libdbus-1-dev libfontconfig-dev libfreetype-dev libkrb5-dev libsecret-1-dev libssl-dev libwayland-dev libwebkit2gtk-4.1-dev libx11-xcb-dev libxcb1-dev libxkbcommon-x11-dev libxkbfile-dev libzstd-dev')
+  if ! { hash clang curl g++ make patch python3 unzip && pkg-config --exists $modules; } >/dev/null 2>&1; then
+    missing+=('Libraries and compilers, by their Debian and Ubuntu names: sudo apt-get install -y build-essential clang pkg-config curl patch python3 unzip libasound2-dev libdbus-1-dev libfontconfig-dev libfreetype-dev libkrb5-dev libsecret-1-dev libssl-dev libwayland-dev libwebkit2gtk-4.1-dev libx11-xcb-dev libxcb1-dev libxkbcommon-x11-dev libxkbfile-dev libzstd-dev')
   fi
 }
 

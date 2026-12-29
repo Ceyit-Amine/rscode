@@ -26,7 +26,7 @@ How the code is built, read before the first edit in an area:
 
 Rules:
 
-- A checkout is ready when `upstream/package.json` is at 1.151.0 and `out-exthost/` exists. If not, run `port/tools/setup` before the first build. When tools are missing, it names them with their install commands and stops: install them, then run it again. With the Studio, `port/tools/setup --source` is enough. In a new worktree without `upstream/`, first link the main checkout's (`ln -s <main checkout>/upstream upstream`): the setup then only bundles the extension host.
+- A checkout is ready when `upstream/package.json` is at 1.151.0 and `out-exthost/bootstrap-exthost.js` exists. If not, run `port/tools/setup` before the first build. When tools are missing, it names them with their install commands and stops: install them, then run it again. With the Studio, `port/tools/setup --source` is enough. In a new worktree without `upstream/`, first link the main checkout's (`ln -s <main checkout>/upstream upstream`): the setup then only bundles the extension host.
 - Port 1:1: match upstream 1.151.0's behavior, look and tests, citing the upstream file. A difference is a decision in `port/notes.md` or a ledger row that is not `verified`.
 - Use `port/tools/infra/studio '<cmd>'` for builds and tests when you have SSH access to the Studio. Without access or if the Studio is unreachable, build locally and run non-GUI tests directly (see [Testing](docs/testing.md)). Run GUI tools on the Studio with `port/tools/infra/studio --lane '<cmd>'`.
 - Run tests with `port/tools/checks/cargo-test [-p <crate>] <filter>`, and every other cargo command as `cargo gc <cmd>` (bounds `native/target`): only failures and summaries, and a filter that matches nothing fails.

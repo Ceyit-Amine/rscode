@@ -17,7 +17,7 @@ function checkout(os: 'Darwin' | 'Linux') {
 		writeFileSync(join(root, path), `#!/bin/bash\n${body}\n`);
 		chmodSync(join(root, path), 0o755);
 	};
-	const log = `echo "$(basename "$0") $*" >> ${root}/calls`;
+	const log = `echo "$(basename "$0") $*" >> "${root}/calls"`;
 	mkdirSync(join(root, 'native'));
 	mkdirSync(join(root, 'port/tools'), { recursive: true });
 	cpSync(join(import.meta.dir, 'setup'), join(root, 'port/tools/setup'));
@@ -27,7 +27,7 @@ function checkout(os: 'Darwin' | 'Linux') {
 	for (const [tool, output] of Object.entries(versions)) {
 		script(`bin/${tool}`, `echo "${output}"`);
 	}
-	for (const tool of ['cargo-gc', 'xcrun', 'pkg-config', 'clang', 'g++', 'make', 'python3', 'unzip']) {
+	for (const tool of ['cargo-gc', 'xcrun', 'pkg-config', 'clang', 'g++', 'make', 'python3', 'unzip', 'curl', 'patch']) {
 		script(`bin/${tool}`, 'true');
 	}
 	for (const tool of ['basename', 'cat', 'dirname', 'grep', 'head', 'mkdir', 'rm', 'sed', 'sort']) {
@@ -64,7 +64,7 @@ test('a fresh clone gets the source, its compile and the extension host, and a s
 
 test('every missing, old or failing tool is named at once, before anything is fetched', () => {
 	const { root, run, script } = checkout('Darwin');
-	script('bin/rustc', 'echo "error: Permission denied" >&2; exit 1');
+	script('bin/rustc', 'echo "rustc 1.100.0"; echo "error: Permission denied" >&2; exit 1');
 	script('bin/bun', 'echo 1.3.9');
 	script('bin/zig', 'echo 0.18.0');
 	rmSync(join(root, 'bin/cmake'));
@@ -90,7 +90,7 @@ test('a step that fails stops the run and is repeated by the next one', () => {
 	expect(run()).toMatchObject({ exitCode: 0, calls: portInputs });
 });
 
-test.each(['clang', 'pkg-config'])('Linux names its development packages when %s is missing', missing => {
+test.each(['clang', 'pkg-config', 'curl', 'patch'])('Linux names its development packages when %s is missing', missing => {
 	const { root, run } = checkout('Linux');
 	expect(run().exitCode).toBe(0);
 	rmSync(join(root, 'bin', missing));

@@ -2,8 +2,12 @@
 # Cargo's test runner in ci.yml (CARGO_TARGET_<triple>_RUNNER). TEST_SHARD=2/3 runs every third test of the binary's own
 # list from the second on, so the shards together run each test once.
 set -euo pipefail
-shard=${TEST_SHARD%/*}
-shards=${TEST_SHARD#*/}
+if ! [[ $TEST_SHARD =~ ^([1-9][0-9]*)/([1-9][0-9]*)$ ]] || ((BASH_REMATCH[1] > BASH_REMATCH[2])); then
+  echo "test-shard: TEST_SHARD='$TEST_SHARD' is not <shard>/<shards>" >&2
+  exit 1
+fi
+shard=${BASH_REMATCH[1]}
+shards=${BASH_REMATCH[2]}
 list=$("$1" --list --format terse)
 tests=()
 while IFS= read -r name; do

@@ -27,6 +27,12 @@ test('a binary without tests for the shard is not started, since no filter would
 	expect(shard('2/2', 'echo "only: test"')).toEqual({ exitCode: 0, args: [] });
 });
 
+test('a shard that does not exist fails instead of running no test or another shard', () => {
+	for (const name of ['1/0', '0/2', '3/2', '2', '']) {
+		expect([name, shard(name, FIVE)]).toEqual([name, { exitCode: 1, args: [] }]);
+	}
+});
+
 test('a failing test and a binary that cannot list its tests fail the shard', () => {
 	expect(shard('1/2', FIVE, 'exit 101').exitCode).toBe(101);
 	expect(shard('1/2', 'exit 3').exitCode).not.toBe(0);

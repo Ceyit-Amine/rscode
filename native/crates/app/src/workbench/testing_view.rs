@@ -106,6 +106,13 @@ pub fn state_icon(state: ResultState) -> (&'static str, &'static str) {
     }
 }
 
+/// The rows of `count` to build for `view`. They count back from the last one, as a collapse leaves the scroll offset
+/// past the rows until GPUI lays them out.
+fn rows_in_view(view: std::ops::Range<f32>, count: usize) -> std::ops::Range<usize> {
+    let end = ((view.end / ROW_HEIGHT).ceil() as usize).min(count);
+    end.saturating_sub(((view.end - view.start) / ROW_HEIGHT).ceil() as usize)..end
+}
+
 impl Workbench {
     /// testingExplorerView.ts `renderActivityBadge`: the spinner while a run is live, else the newest result's count
     /// of `testing.countBadge` (failed by default) when not zero, else the eye while a continuous run is on.
@@ -384,18 +391,15 @@ impl Workbench {
             let visible = self.testing_filtered_tests().map(|(visible, _)| visible);
             self.test_rows(None, 0, visible.as_ref(), &mut rows);
             self.reveal_selected_test_row(rows.iter().position(|(id, _)| self.testing_view.selected.as_ref() == Some(id)), rows.len(), window);
-            // listView.ts renders only the rows in view. They count back from the last one, as a collapse leaves the
-            // scroll offset past the rows until GPUI lays them out.
-            let view = self.list_view_range("testing-tree", f32::from(window.viewport_size().height));
-            let end = ((view.end / ROW_HEIGHT).ceil() as usize).min(rows.len());
-            let start = end.saturating_sub(((view.end - view.start) / ROW_HEIGHT).ceil() as usize);
+            // listView.ts renders only the rows in view.
+            let in_view = rows_in_view(self.list_view_range("testing-tree", f32::from(window.viewport_size().height)), rows.len());
             let space = |rows: usize| div().h(px(ROW_HEIGHT * rows as f32)).flex_none();
             let (menus, context) = (self.test_item_menus(), self.key_context(window));
-            body = body.child(space(start));
-            for (id, depth) in &rows[start..end] {
+            body = body.child(space(in_view.start));
+            for (id, depth) in &rows[in_view.clone()] {
                 body = body.child(self.test_row(id, *depth, &menus, &context, window, cx));
             }
-            body = body.child(space(rows.len() - end));
+            body = body.child(space(rows.len() - in_view.end));
         }
         let filter = has_tests.then(|| self.testing_filter_box(window, cx));
         let summary = has_tests.then(|| self.result_summary()).flatten();

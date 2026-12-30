@@ -5,7 +5,7 @@ use std::path::Path;
 use gpui::{TestAppContext, VisualTestContext, point};
 use serde_json::{Value, json};
 
-use super::{ROW_HEIGHT, VIEW_MODE_KEY};
+use super::{ROW_HEIGHT, VIEW_MODE_KEY, rows_in_view};
 use crate::menus::MenuAction;
 use crate::testing::{ExpandState, TestCollection, TestResult, parent_id};
 use crate::workbench::Workbench;
@@ -149,8 +149,7 @@ fn the_rows_are_the_expanded_tests_the_filter_leaves(cx: &mut TestAppContext) {
 }
 
 /// listView.ts renders only the rows in view: each one that shows is in its place at the top, in the middle and at the
-/// end, the rest are not built, and all of them share one context. A collapse far below the first rows still draws the
-/// rows that are left.
+/// end, the rest are not built, and all of them share one context.
 #[gpui::test]
 fn the_explorer_draws_only_the_rows_in_view(cx: &mut TestAppContext) {
     const TREE: ListId = ListId::Scrollable("testing-tree");
@@ -200,7 +199,17 @@ fn the_explorer_draws_only_the_rows_in_view(cx: &mut TestAppContext) {
     };
     let with_many_rows = builds(cx);
     workbench.update_in(cx, |workbench, window, cx| drop(workbench.execute_command("testing.collapseAll", Vec::new(), window, cx)));
-    // The one frame the command drew: GPUI clamps the scroll offset only while it lays the rows out.
-    assert!(cx.debug_bounds("test:c\0file").is_some(), "the row left after a collapse is drawn at once");
+    assert!(cx.debug_bounds("test:c\0file").is_some(), "the row left after a collapse is drawn");
     assert_eq!(builds(cx), with_many_rows, "one row takes as many contexts as a full view");
+}
+
+/// The first frame after a collapse far down the tree still has the old scroll offset: the rows left are built in it,
+/// not an empty view.
+#[test]
+fn a_view_past_the_last_row_builds_the_last_rows() {
+    assert_eq!(rows_in_view(-110.0..440.0, 600), 0..20);
+    assert_eq!(rows_in_view(4895.0..5445.0, 600), 223..248);
+    assert_eq!(rows_in_view(12650.0..13200.0, 600), 575..600);
+    assert_eq!(rows_in_view(12650.0..13200.0, 40), 15..40);
+    assert_eq!(rows_in_view(12650.0..13200.0, 1), 0..1);
 }

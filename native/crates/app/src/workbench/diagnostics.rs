@@ -86,6 +86,8 @@ impl Workbench {
         if resources.is_empty() {
             return;
         }
+        // Frees the replaced markers when the view is hidden and builds no new list.
+        self.problems.list.take();
         let mut data = Vec::new();
         for resource in &resources {
             let markers = self.diagnostics.service.read(ReadOptions { resource: Some(resource), ..Default::default() });

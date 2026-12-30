@@ -127,6 +127,31 @@ fn zed_extensions_install_update_and_uninstall_from_the_command_line() {
     assert_eq!(fixture.run(&["--list-extensions"], &[]).unwrap(), "");
 }
 
+/// `updateExtensions`: an extension the store did not answer for is an error, not "No extension to update".
+#[test]
+fn an_update_without_every_answer_fails_from_the_command_line() {
+    use exthost::stores::test_support::{Answer, gallery_entry, serve_answers};
+    let fixture = Fixture::new("update-unanswered");
+    let gallery = serve_answers(|path, _| match path {
+        "/vscode/a/one/latest" => Answer::Body(gallery_entry("a.one", &[], &[]).to_string().into_bytes()),
+        _ => Answer::Cut,
+    });
+    for name in ["one", "two"] {
+        let folder = fixture.root.join(format!("extensions/a.{name}-2.0.0"));
+        std::fs::create_dir_all(&folder).unwrap();
+        let metadata = serde_json::json!({ "id": format!("uuid-a.{name}"), "store": "local", "installedTimestamp": 1 });
+        let manifest = serde_json::json!({ "name": name, "publisher": "a", "version": "2.0.0", "engines": { "vscode": "^1.0.0" }, "__metadata": metadata });
+        std::fs::write(folder.join("package.json"), manifest.to_string()).unwrap();
+    }
+    let stores = serde_json::json!([{ "id": "open-vsx", "enabled": false }, { "id": "local", "type": "vscode", "url": gallery, "verify": "none" }]);
+    std::fs::create_dir_all(fixture.root.join("User")).unwrap();
+    std::fs::write(fixture.root.join("User/settings.json"), serde_json::json!({ "extensions.stores": stores }).to_string()).unwrap();
+
+    assert_eq!(fixture.run(&["--list-extensions"], &[]).unwrap(), "a.one\na.two\n");
+    let error = fixture.run(&["--update-extensions"], &[]).unwrap_err();
+    assert!(error.to_string().starts_with("local: "), "{error}");
+}
+
 /// `installExtensions`: the members of a pack install before it, in the pack's order, each from its own package.
 #[test]
 fn a_pack_installs_its_members_first_from_the_command_line() {

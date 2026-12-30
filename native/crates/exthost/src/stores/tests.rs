@@ -1,5 +1,6 @@
 use std::sync::atomic::AtomicBool;
-use std::sync::{Arc, Barrier, Mutex};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use serde_json::json;
 
@@ -312,6 +313,21 @@ fn updates_ask_only_the_store_an_extension_came_from() {
     assert!(!second_requests.lock().unwrap().iter().any(|body| body.contains("a.toml") || body.contains("a.css")));
 }
 
+/// An extension without a recorded store that its first store did not answer for is that store's error: the next store
+/// must not take it over.
+#[test]
+fn a_dropped_answer_does_not_move_an_extension_to_the_next_store() {
+    let first = serve_answers(|path, _| match path {
+        "/vscode/a/html/latest" => Answer::Body(gallery_entry("a.html", &[], &[]).to_string().into_bytes()),
+        _ => Answer::Cut,
+    });
+    let second = serve_gallery(entries(&["a.toml"]));
+    let stores = Stores::new(vec![vscode_store("first", &first), vscode_store("second", &second)], VERSION);
+    let updates = stores.updates(&[update_query(&installed("a.html", None)), update_query(&installed("a.toml", None))]);
+    let error = updates.map(|found| found.iter().map(|extension| format!("{} from {}", extension.id, extension.store)).collect::<Vec<_>>()).unwrap_err();
+    assert!(error.to_string().starts_with("first: "), "{error}");
+}
+
 /// A store answers only for the ids it was asked: its row for another store's extension is no update.
 #[test]
 fn a_store_cannot_update_an_extension_of_another_store() {
@@ -547,10 +563,17 @@ fn static_store_requires_a_pin_and_cannot_disable_verification() {
 #[test]
 fn requests_overlap_six_at_a_time_and_answer_in_order() {
     let items: Vec<usize> = (0..3 * OVERLAP).collect();
-    let (running, most, all_running) = (AtomicUsize::new(0), AtomicUsize::new(0), Barrier::new(OVERLAP));
+    let (running, most) = (AtomicUsize::new(0), AtomicUsize::new(0));
+    // Too few threads fail the test at the deadline: a barrier would hang it.
+    let deadline = Instant::now() + Duration::from_secs(10);
     let answers = overlapping(&items, |item| {
         most.fetch_max(running.fetch_add(1, Ordering::SeqCst) + 1, Ordering::SeqCst);
-        all_running.wait();
+        loop {
+            std::thread::sleep(Duration::from_millis(5));
+            if most.load(Ordering::SeqCst) >= OVERLAP || Instant::now() > deadline {
+                break;
+            }
+        }
         running.fetch_sub(1, Ordering::SeqCst);
         Ok(*item)
     });

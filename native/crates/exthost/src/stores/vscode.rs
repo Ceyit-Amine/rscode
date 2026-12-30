@@ -220,7 +220,7 @@ impl Gallery {
     }
 
     /// `getExtensions` with `options.targetPlatform`. Port decision (port/notes.md, "Updates"): one query comes before
-    /// the resource, and a failed query leaves what the other requests found.
+    /// the resource.
     pub fn get_extensions_for_platform(&self, infos: &[ExtensionInfo], compatible: bool, target_platform: &'static str) -> anyhow::Result<Vec<GalleryExtension>> {
         let (latest, mut to_query): (Vec<ExtensionInfo>, Vec<ExtensionInfo>) =
             infos.iter().filter(|info| is_extension_identifier(&info.id)).cloned().partition(|info| info.version.is_none() && info.uuid.is_some());
@@ -238,18 +238,8 @@ impl Gallery {
             }
         }
         let mut result: Vec<GalleryExtension> = answers.into_iter().flatten().collect();
-        match self.query_the_rest(infos, &to_query, compatible, target_platform, &mut result) {
-            Err(error) if result.is_empty() => return Err(error),
-            Err(error) => eprintln!("[gallery] Error while querying the extensions without a latest version. {error:#}"),
-            Ok(()) => {}
-        }
-        Ok(result)
-    }
-
-    /// The queries of `getExtensions`: `to_query`, then by name the `infos` whose uuid the store does not know.
-    fn query_the_rest(&self, infos: &[ExtensionInfo], to_query: &[ExtensionInfo], compatible: bool, target_platform: &'static str, result: &mut Vec<GalleryExtension>) -> anyhow::Result<()> {
         if !to_query.is_empty() {
-            result.extend(self.get_extensions_using_query_api(to_query, compatible, target_platform)?);
+            result.extend(self.get_extensions_using_query_api(&to_query, compatible, target_platform)?);
         }
         let uuids: Vec<&str> = result.iter().map(|extension| extension.uuid.as_str()).collect();
         let by_name: Vec<ExtensionInfo> =
@@ -257,7 +247,7 @@ impl Gallery {
         if !by_name.is_empty() {
             result.extend(self.get_extensions_using_query_api(&by_name, compatible, target_platform)?);
         }
-        Ok(())
+        Ok(result)
     }
 
     /// One query for the newest compatible version of every extension; None where the latest-version resource must answer.
@@ -293,8 +283,10 @@ impl Gallery {
         let chosen = versions.iter().position(wanted)?;
         // A platform listed only with a newer pre-release may have a release the answer leaves out.
         let has_listed_release = |newer: &Value| versions[chosen..].iter().any(|version| wanted(version) && target_platform_of(version) == target_platform_of(newer));
+        // The resource compares a release with a pre-release by number, which a list that is not newest first defeats.
+        let is_newest_first = !versions[chosen..].iter().any(|version| version_gt(version, &versions[chosen]));
         let criteria = VersionCriteria { target_platform, compatible: true, version: VersionKind::Latest };
-        let settled = versions[..chosen].iter().all(has_listed_release) && self.is_valid_version(&versions[chosen], &criteria, &all_target_platforms);
+        let settled = is_newest_first && versions[..chosen].iter().all(has_listed_release) && self.is_valid_version(&versions[chosen], &criteria, &all_target_platforms);
         settled.then(|| self.to_extension(raw, &versions[chosen], &all_target_platforms))
     }
 

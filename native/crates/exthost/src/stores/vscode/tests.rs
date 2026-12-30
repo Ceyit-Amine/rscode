@@ -323,8 +323,31 @@ fn one_by_one(gallery: &Gallery, infos: &[ExtensionInfo]) -> Vec<GalleryExtensio
             None => to_query.push(info.clone()),
         }
     }
-    gallery.query_the_rest(infos, &to_query, true, CURRENT_TARGET_PLATFORM, &mut result).unwrap();
+    result.extend(gallery.get_extensions_using_query_api(&to_query, true, CURRENT_TARGET_PLATFORM).unwrap());
+    let is_missing = |info: &&ExtensionInfo| !result.iter().any(|extension| Some(&extension.uuid) == info.uuid.as_ref());
+    let by_name: Vec<ExtensionInfo> = infos.iter().filter(is_missing).map(|info| ExtensionInfo { uuid: None, ..info.clone() }).collect();
+    result.extend(gallery.get_extensions_using_query_api(&by_name, true, CURRENT_TARGET_PLATFORM).unwrap());
     result
+}
+
+/// What the newest version of each platform does not tell: a release under a newer pre-release of its platform, and
+/// the highest number of a store that does not list the newest version first.
+#[test]
+fn an_answer_that_hides_the_choice_leaves_it_to_the_resource() {
+    let hidden_release = vec![
+        served_version(3, Some(UNIVERSAL), true, "^1.90.0", ""),
+        served_version(2, Some(UNIVERSAL), false, "^1.90.0", ""),
+        served_version(1, Some(CURRENT_TARGET_PLATFORM), false, "^1.90.0", ""),
+    ];
+    let oldest_first = vec![served_version(2, Some(UNIVERSAL), true, "^1.90.0", ""), served_version(3, Some(CURRENT_TARGET_PLATFORM), false, "^1.90.0", "")];
+    for (what, versions, pre_release, expected) in [("hidden release", hidden_release, false, "1.2.0"), ("oldest first", oldest_first, true, "1.3.0")] {
+        let count = OVERLAP + 1;
+        let extensions = (0..count).map(|index| served(&format!("e{index}"), versions.clone())).collect();
+        let infos: Vec<ExtensionInfo> = installed_infos(count).into_iter().map(|info| ExtensionInfo { pre_release, ..info }).collect();
+        let (url, _) = serve_open_vsx(extensions, false, |_| false);
+        let found = local(&url, "1.147.0").get_extensions(&infos, true).unwrap();
+        assert_eq!(found.iter().map(|extension| extension.version.as_str()).collect::<Vec<_>>(), vec![expected; count], "{what}");
+    }
 }
 
 /// Random platforms, pre-releases, engines, blocked versions, foreign uuids and missing extensions: the one query
@@ -392,7 +415,7 @@ fn an_update_check_asks_for_every_extension_at_once() {
     assert!(requests.lock().unwrap().iter().all(|request| request.ends_with("/latest")), "one round of resources needs no query");
 }
 
-/// A connection that drops in the middle of a body costs its own answer at most.
+/// A connection that drops in the middle of a body loses nothing while another request answers for its extension.
 #[test]
 fn a_dropped_request_leaves_the_others_standing() {
     let updates = |cut: fn(&str) -> bool| {
@@ -402,6 +425,6 @@ fn a_dropped_request_leaves_the_others_standing() {
     };
     assert_eq!(updates(|request| request == "newest"), (Some(40), 41), "the resources answer for a dropped query");
     assert_eq!(updates(|request| request == "/vscode/a/e0/latest").0, Some(40), "the query answers for a dropped resource");
-    assert_eq!(updates(|request| request == "/vscode/a/e0/latest" || request == "all").0, Some(39), "an extension nothing answers for is alone");
+    assert_eq!(updates(|request| request == "/vscode/a/e0/latest" || request == "all").0, None, "an extension nothing answers for is an error, not a shorter answer");
     assert_eq!(updates(|_| true), (None, 1 + OVERLAP + 1), "a dead store is asked for one query, one round of resources and the last query");
 }

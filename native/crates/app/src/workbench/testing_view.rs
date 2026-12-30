@@ -11,7 +11,8 @@ use crate::commands::Outcome;
 use super::panel::PanelView;
 use super::testing_filter::TestingFilter;
 use crate::editor::OpenEditor;
-use crate::menus::{MenuAction, MenuId, menu_group_actions};
+use crate::contextkey::KeyContext;
+use crate::menus::{MenuAction, MenuId, MenuItem, menu_group_actions};
 use crate::testing::{ExpandState, GROUP_COVERAGE, GROUP_DEBUG, GROUP_RUN, ResultState};
 
 /// testing.contribution.ts `Testing.ResultsPanelId`, the panel container of the Test Results view.
@@ -381,11 +382,20 @@ impl Workbench {
         } else {
             let mut rows = Vec::new();
             let visible = self.testing_filtered_tests().map(|(visible, _)| visible);
-            for id in self.explorer_children(None) {
-                self.test_rows(&id, 0, visible.as_ref(), &mut rows, window, cx);
-            }
+            self.test_rows(None, 0, visible.as_ref(), &mut rows);
             self.reveal_selected_test_row(rows.iter().position(|(id, _)| self.testing_view.selected.as_ref() == Some(id)), rows.len(), window);
-            body = body.children(rows.into_iter().map(|(_, row)| row));
+            // listView.ts renders only the rows in view. They count back from the last one, as a collapse leaves the
+            // scroll offset past the rows until GPUI lays them out.
+            let view = self.list_view_range("testing-tree", f32::from(window.viewport_size().height));
+            let end = ((view.end / ROW_HEIGHT).ceil() as usize).min(rows.len());
+            let start = end.saturating_sub(((view.end - view.start) / ROW_HEIGHT).ceil() as usize);
+            let space = |rows: usize| div().h(px(ROW_HEIGHT * rows as f32)).flex_none();
+            let (menus, context) = (self.test_item_menus(), self.key_context(window));
+            body = body.child(space(start));
+            for (id, depth) in &rows[start..end] {
+                body = body.child(self.test_row(id, *depth, &menus, &context, window, cx));
+            }
+            body = body.child(space(rows.len() - end));
         }
         let filter = has_tests.then(|| self.testing_filter_box(window, cx));
         let summary = has_tests.then(|| self.result_summary()).flatten();
@@ -517,18 +527,28 @@ impl Workbench {
             }))
     }
 
-    /// The rows of the test and its expanded descendants that the filter leaves `visible` (all of them without one).
-    fn test_rows(&self, id: &str, depth: usize, visible: Option<&HashSet<String>>, rows: &mut Vec<(String, gpui::AnyElement)>, window: &Window, cx: &mut Context<Self>) {
-        if visible.is_some_and(|visible| !visible.contains(id)) {
-            return;
+    /// The rows under `parent` with their depths: the tests that the filter leaves `visible` (all of them without one)
+    /// and their expanded descendants.
+    fn test_rows(&self, parent: Option<&str>, depth: usize, visible: Option<&HashSet<String>>, rows: &mut Vec<(String, usize)>) {
+        for id in self.explorer_children(parent) {
+            if visible.is_some_and(|visible| !visible.contains(&id)) {
+                continue;
+            }
+            rows.push((id.clone(), depth));
+            if self.test_row_expanded(&id) {
+                self.test_rows(Some(&id), depth + 1, visible, rows);
+            }
         }
-        let Some(item) = self.testing.collection.items.get(id) else { return };
+    }
+
+    /// A test's row, with its actions from the `test_item_menus` and the workbench's keys that the rows share.
+    fn test_row(&self, id: &str, depth: usize, menus: &[MenuItem], context: &KeyContext, window: &Window, cx: &mut Context<Self>) -> gpui::Stateful<Div> {
+        let item = &self.testing.collection.items[id];
         let list_mode = self.testing_list_mode();
-        let children = self.explorer_children(Some(id));
         let is_root = crate::testing::parent_id(id).is_none();
         let expandable = match list_mode {
             true => is_root,
-            false => item.expand != ExpandState::NotExpandable || !children.is_empty(),
+            false => item.expand != ExpandState::NotExpandable || !self.testing.collection.children_of(id).is_empty(),
         };
         let expanded = expandable && self.test_row_expanded(id);
         let state = self.testing.state_of(id).unwrap_or_default();
@@ -550,7 +570,7 @@ impl Workbench {
         };
         let focus_outline = self.theme.color("list.focusOutline").or(self.theme.color("focusBorder")).filter(|_| selected && tree_focused);
         let mut actions = div().ml_auto().flex();
-        for action in self.test_row_inline_actions(id, window) {
+        for action in self.test_row_inline_actions(id, menus, context) {
             let MenuAction::Command { id: command, title, .. } = action else { continue };
             if command == "testing.toggleContinuousRunForTest" {
                 actions = actions.children(self.continuous_run_action(item, cx));
@@ -561,6 +581,7 @@ impl Workbench {
         }
         let mut row = div()
             .id(gpui::SharedString::from(format!("test:{id}")))
+            .debug_selector(|| format!("test:{id}"))
             .group("testing-row")
             .h(px(ROW_HEIGHT))
             .mx(px(self.pane_row_inset()))
@@ -594,7 +615,7 @@ impl Workbench {
         row = row.child(actions).on_mouse_down(MouseButton::Right, cx.listener(move |workbench, event: &MouseDownEvent, window, cx| {
             workbench.show_test_item_menu(&menu_id, gpui::Bounds::new(event.position, Default::default()), window, cx);
         }));
-        row = row.on_click(cx.listener(move |workbench, event: &ClickEvent, window, cx| {
+        row.on_click(cx.listener(move |workbench, event: &ClickEvent, window, cx| {
             workbench.testing_view.selected = Some(row_id.clone());
             window.focus(&workbench.testing_view.tree_focus.clone(), cx);
             if event.click_count() == 2 {
@@ -621,13 +642,7 @@ impl Workbench {
                 }
             }
             cx.notify();
-        }));
-        rows.push((id.to_owned(), row.into_any_element()));
-        if expanded {
-            for child in &children {
-                self.test_rows(child, depth + 1, visible, rows, window, cx);
-            }
-        }
+        }))
     }
 
     /// index.ts `getChildrenForParent`: a controller root starts expanded, deeper tests collapsed.
@@ -667,8 +682,8 @@ impl Workbench {
     }
 
     /// testingExplorerView.ts `fillActionBar`: `MenuId.TestItem`'s `inline` group, run on the row as `TestItemContext`.
-    pub(super) fn test_row_inline_actions(&self, id: &str, window: &Window) -> Vec<MenuAction> {
-        menu_group_actions(&self.test_item_menus(), MenuId::TestItem, &self.test_item_context(id, window), |group| group == "inline")
+    pub(super) fn test_row_inline_actions(&self, id: &str, menus: &[MenuItem], context: &KeyContext) -> Vec<MenuAction> {
+        menu_group_actions(menus, MenuId::TestItem, &self.test_item_context_over(context.clone(), id), |group| group == "inline")
     }
 
     /// Whether the menu the chevron `id` showed is still the one open.

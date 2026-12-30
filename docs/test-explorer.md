@@ -51,6 +51,7 @@ Coverage in the editor goes the other way round: `app/src/workbench/coverage_dec
 ## Traps
 
 - `sync_inline_coverage` is in the render path. Work added there runs every frame for every open editor: keep it to a lookup in the cached details, and start requests only through the `None` placeholder so one file asks once.
+- `app/src/workbench/testing_view.rs::test_rows` walks every shown test on every frame of the Test Explorer, and `test_row` builds only the rows in view. Work per test belongs in `test_row`.
 - Output of a run can arrive as a string or as a `VSBuffer`, which the session turns into an array of bytes. `apply_test_run_update` handles both; a new handler that reads output must too.
 - `app/src/workbench/testing_view.rs::test_output_changed` is an empty function that `apply_test_run_update` calls on every output update. It is the place for work that must follow new output; today nothing does.
 - The Test Results view's editors live in `app/src/editor.rs::TEST_RESULTS_GROUP`, a group outside the editor grid. Code that walks "all groups in the grid" does not see them.

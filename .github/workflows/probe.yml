@@ -1,0 +1,59 @@
+name: probe
+on:
+  push:
+    branches: [ci/probe-userns]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+env:
+  CARGO_PROFILE_DEV_DEBUG: 0
+jobs:
+  stress:
+    strategy: { fail-fast: false, matrix: { version: [old, new] } }
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/setup
+        with:
+          rust-cache-job: test
+          upstream-mode: tests
+      - if: matrix.version == 'old'
+        run: |
+          sed -i '/`run_until_parked` does not wait for/,+1d' native/crates/app/src/workbench/workspace_watcher/tests.rs
+          git diff
+          ! git diff --quiet
+      - run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          unshare -r true
+      - name: build
+        working-directory: native
+        env:
+          RUSTC_WORKSPACE_WRAPPER: ${{ github.workspace }}/port/tools/ci/rustc-app-threads
+        run: |
+          cargo test --workspace --locked --no-run --lib --bins --tests --message-format=json > /tmp/build.json
+          jq -r 'select(.reason=="compiler-artifact" and .profile.test and .executable) | .executable' /tmp/build.json | tee /tmp/bins
+      - name: stress
+        run: |
+          cat > /tmp/one <<'EOF'
+          #!/bin/bash
+          if "$1" --exact "$2" --nocapture > "/tmp/run.$3" 2>&1 && grep -q '1 passed' "/tmp/run.$3" && ! grep -q '^skipped' "/tmp/run.$3"; then
+            echo ok
+          else
+            echo bad
+            grep -E -m2 'panicked|left:' "/tmp/run.$3" >> /tmp/why
+          fi
+          EOF
+          chmod +x /tmp/one
+          for name in workbench::workspace_watcher::tests::a_watch_that_failed_at_startup_prompts watcher::tests::a_folder_created_past_the_watch_limit_reaches_on_error watcher::tests::a_restart_releases_the_failed_backend_first watcher::tests::excluded_folders_take_no_watch; do
+            crate=files; [[ $name == workbench* ]] && crate=app
+            bin=
+            while read -r candidate; do
+              if "$candidate" --list --format terse 2>/dev/null | grep -qx "$name: test"; then bin=$candidate; fi
+            done < /tmp/bins
+            [ -n "$bin" ] || { echo "RESULT $name: no such test"; exit 1; }
+            : > /tmp/why
+            echo "RESULT $name: $(cd native/crates/$crate && seq 200 | xvfb-run -a -s '-screen 0 1600x1000x24' xargs -P16 -I{} /tmp/one "$bin" "$name" {} | sort | uniq -c | tr '\n' ' ')"
+            sort /tmp/why | uniq -c | sort -rn | head -4
+          done

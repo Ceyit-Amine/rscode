@@ -28,7 +28,7 @@ use crate::history::HistoryNavigator;
 use crate::input_box::InputBox;
 use crate::menus::MenuId;
 use crate::search_editor::SearchConfiguration;
-use crate::search_model::{LastSearch, MessageLink, SearchResult, after_replace_all_message, no_results_message, replace_all_confirmation_message, result_count_message, search_watches};
+use crate::search_model::{LastSearch, MessageLink, SearchResult, after_replace_all_message, no_results_message, preview_chars_per_line, replace_all_confirmation_message, result_count_message, search_watches};
 use crate::workbench::editor_options::{FIND_SEED_SEARCH_STRING_FROM_SELECTION, WORD_SEPARATORS};
 
 #[cfg(test)]
@@ -944,7 +944,7 @@ impl Workbench {
             "disregardExcludeSettings": (!use_excludes).then_some(true),
             // queryBuilder.ts `ignoreGlobCaseForResources` (#350373): the local disk is case-sensitive on Linux only.
             "ignoreGlobCase": !cfg!(target_os = "linux"),
-            "previewOptions": { "matchLines": 1, "charsPerLine": if config.is_regexp { 10000 } else { 1000 } },
+            "previewOptions": { "matchLines": 1, "charsPerLine": preview_chars_per_line(config.is_regexp) },
             "surroundingContext": config.context_lines,
             "isSmartCase": self.setting("search.smartCase"),
         });

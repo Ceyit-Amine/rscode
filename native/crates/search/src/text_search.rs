@@ -823,14 +823,15 @@ fn utf16_len(text: &str) -> usize {
 
 /// `new TextSearchMatch(text, ranges, previewOptions)`: a one-line preview is cut to `charsPerLine` around each match,
 /// with long gaps elided; anything else keeps the full text with ranges relative to its first line.
-fn text_search_match(text: &str, ranges: &[SearchRange], preview: PreviewOptions) -> (String, Vec<RangeLocation>) {
+pub fn text_search_match(text: &str, ranges: &[SearchRange], preview: PreviewOptions) -> (String, Vec<RangeLocation>) {
     let single_line = ranges.iter().all(|range| range.start_line == ranges[0].start_line && range.end_line == ranges[0].start_line);
     if preview.match_lines == 1 && single_line {
         let text: Vec<u16> = first_line(text).encode_utf16().collect();
-        let slice = |start: usize, end: usize| String::from_utf16_lossy(&text[start.min(text.len())..end.clamp(start.min(text.len()), text.len())]);
+        let slice = |start: usize, end: usize| &text[start.min(text.len())..end.clamp(start.min(text.len()), text.len())];
         let elided_min_len = (utf16_len(SEARCH_ELIDED_PREFIX) + utf16_len(SEARCH_ELIDED_SUFFIX) + 5) * 2;
         let leading_chars = preview.chars_per_line / 5;
-        let mut result = String::new();
+        // In UTF-16 to its end: two slices that touch can each hold a half of a surrogate pair.
+        let mut result: Vec<u16> = Vec::new();
         let mut shift: isize = 0;
         let mut last_end = 0;
         let mut locations = Vec::new();
@@ -839,11 +840,11 @@ fn text_search_match(text: &str, ranges: &[SearchRange], preview: PreviewOptions
             let preview_end = range.start_column + preview.chars_per_line;
             if preview_start > last_end + leading_chars + elided_min_len {
                 let elision = format!("{SEARCH_ELIDED_PREFIX}{}{SEARCH_ELIDED_SUFFIX}", preview_start - last_end);
-                result.push_str(&elision);
-                result.push_str(&slice(preview_start, preview_end));
+                result.extend(elision.encode_utf16());
+                result.extend(slice(preview_start, preview_end));
                 shift += preview_start as isize - (last_end + utf16_len(&elision)) as isize;
             } else {
-                result.push_str(&slice(last_end, preview_end));
+                result.extend(slice(last_end, preview_end));
             }
             last_end = preview_end;
             let column = |column: usize| (column as isize - shift) as usize;
@@ -852,7 +853,7 @@ fn text_search_match(text: &str, ranges: &[SearchRange], preview: PreviewOptions
                 preview: SearchRange { start_line: 0, start_column: column(range.start_column), end_line: 0, end_column: column(range.end_column) },
             });
         }
-        return (result, locations);
+        return (String::from_utf16_lossy(&result), locations);
     }
     let first = ranges[0].start_line;
     let locations = ranges
@@ -1473,6 +1474,15 @@ mod tests {
         let (preview, locations) = text_search_match(text, &[range(5, 4, 5, 7), range(5, 133, 5, 136), range(5, 141, 5, 144)], PreviewOptions { match_lines: 1, chars_per_line: 10 });
         assert_eq!(locations.iter().map(|location| location.preview).collect::<Vec<_>>(), [range(0, 4, 0, 7), range(0, 42, 0, 45), range(0, 50, 0, 53)]);
         assert_eq!(preview, "foo bar 123456⟪ 117 characters skipped ⟫o bar baz bar");
+    }
+
+    /// JavaScript joins the halves of a surrogate pair that two slices hold.
+    #[test]
+    fn text_search_match_keeps_a_surrogate_pair_cut_between_two_ranges() {
+        let text = "a12345678\u{1F4BB}b";
+        let (preview, locations) = text_search_match(text, &[range(5, 0, 5, 1), range(5, 11, 5, 12)], PreviewOptions { match_lines: 1, chars_per_line: 10 });
+        assert_eq!(preview, text);
+        assert_eq!(locations[1].preview, range(0, 11, 0, 12));
     }
 
     #[test]

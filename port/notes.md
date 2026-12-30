@@ -1830,6 +1830,8 @@ The same results with less work, each compared with the code before it on random
 | Completions, 10,000 items, first character | 5.8 ms | 2.1 ms | an item is cloned only when it matched, and a word without the characters is rejected before anything is allocated |
 | A branch switch, 30,000 files, 50 tabs | 54.5 ms | 3.9 ms | `app/src/workbench/text_files.rs` asks once which files are open |
 
+Edits that apply together (many cursors, Replace All, undo of either) move what follows the text once: `app/src/editor/edit_batch.rs::EditBatch` holds the edits in text order with their places before and after the batch, so a position takes the step of each edit that touches it and one shift for all edits before it. Before, each edit moved every fold, semantic token, marker and decoration, and built its line again. `app/src/editor/edit/batch_tests.rs` compares the two on random edits. Two rare results differ from the code before, both as upstream has them: a fold keeps its stickiness for the whole batch (foldingModel.ts sets the decoration options only when a region toggles or the ranges update), where a fold emptied by one edit of a batch counted as hidden for the next; and a cursor after another cursor's insert that touches a third one's replace moves by the edits in the order they apply.
+
 Left as they are: upstream batches storage writes every 100 ms, but one write takes 0.3 to 0.6 ms here; upstream caches the extension scan on disk, but a scan of the 97 built-in extensions takes 11 to 14 ms.
 
 ## Add Gitignore

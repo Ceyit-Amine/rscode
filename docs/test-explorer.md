@@ -6,7 +6,7 @@ The Testing view, test runs and test coverage: the tests extensions publish, the
 
 Data without a window:
 
-- `app/src/testing.rs::TestCollection`: every test item the controllers published, by id, with each item's children (mainThreadTestCollection.ts). `apply` takes a `TestsDiffOp` list.
+- `app/src/testing.rs::TestCollection`: every test item the controllers published, by id, with each item's children (mainThreadTestCollection.ts). `apply` takes a `TestsDiffOp` list. `tests_in_file` answers a file's tests by start line from a map (upstream's `testsByUrl`), as every drawn gutter line and every `key_context` asks for them.
 - `app/src/testing.rs::Profile`: a run profile, with `default_profile` as testProfileService.ts picks one for a test.
 - `app/src/testing.rs::TestResult`: one run, live or complete (testResult.ts `LiveTestResult`): its tasks, the tests in it with a state per task, messages and output. `computed_state` is getComputedState.ts.
 - `app/src/testing_coverage.rs::TestCoverage`: one task's coverage as a prefix tree by URI path, whose folder nodes sum their files (testCoverage.ts). The same file has the details model of codeCoverageDecorations.ts (`detail_ranges`, `inline_coverage`, `describe`) and the display rules of codeCoverageDisplayUtils.ts.
@@ -40,6 +40,7 @@ Coverage in the editor goes the other way round: `app/src/workbench/coverage_dec
 ## Invariants
 
 - A test id is the path of ids from the controller down, joined by `\0` (testId.ts). `app/src/testing.rs::parent_id` and `root_id` read it; the first segment is the controller id. Build no id by hand.
+- Items change only in `app/src/testing.rs::TestCollection::apply`, which keeps the map of `tests_in_file` on each item's file and start line. A write to `items` elsewhere leaves the gutter on the old line.
 - Only controller roots expand at publish. `TestCollection::apply` returns the roots and nothing deeper, as treeProjection.ts `storeItem` does. Expanding file items too makes every `resolveHandler` run at startup and changes what Run All runs (`port/notes.md`, "Test resolution timing").
 - A terminal state never goes back. `app/src/testing.rs::TestResult::update_state` keeps the higher terminal state, as testResult.ts does; a late "running" after "failed" is dropped.
 - `results` is newest first and holds at most 128. `state_of` and `is_retired` read the newest result that has the test, so the order is the meaning.

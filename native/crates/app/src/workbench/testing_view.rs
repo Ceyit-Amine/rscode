@@ -258,9 +258,8 @@ impl Workbench {
 
     /// testingDecorations.ts: the tests whose range starts on the line; the innermost at the cursor runs.
     pub(super) fn tests_at_line(&self, path: &str, line: u32) -> Vec<String> {
-        let mut ids: Vec<String> = self.testing.collection.tests_in_file(path).filter(|item| item.start_line() == Some(line)).map(|item| item.id.clone()).collect();
-        ids.sort();
-        ids
+        let Some(tests) = self.testing.collection.tests_in_file(path) else { return Vec::new() };
+        tests.range((line, String::new())..).take_while(|(start, _)| *start == line).map(|(_, id)| id.clone()).collect()
     }
 
     /// `testing.automaticallyOpenTestResults`: `openOnTestStart` opens the results without focus.

@@ -297,11 +297,12 @@ impl Storage {
         self.database.path.as_deref()
     }
 
-    /// The cache takes a value that another window's `Storage` of the same file already wrote (storage.ts
-    /// `onDidChangeValue` of another window).
+    /// Takes a value that another window's `Storage` of the same file set (storage.ts `onDidChangeValue` of another
+    /// window), in place of a change of its own to the key, and writes it to the file as well.
     pub fn take_written(&mut self, key: &str, value: String) {
+        // A flush under way may still put this storage's older value in the file; the next one replaces it.
+        self.queue_plain(key, Some(&value));
         self.items.insert(key.to_owned(), value);
-        self.database.pending.lock().unwrap().writes.remove(key);
     }
 
     /// Rereads the cache from the file, which another process may have written.
@@ -1628,6 +1629,39 @@ mod tests {
         blocker.execute_batch("COMMIT").unwrap();
         wait_for_item(&path, "kept", Some("1"));
         wait_for_item(&path, "changed", Some("new"));
+    }
+
+    /// Another window's newer value arrives while a flush of this storage's older one is under way: the file ends with
+    /// the newer one, whether the lock refuses that flush or lets it commit last.
+    #[test]
+    fn a_value_taken_during_a_flush_outlasts_the_flushed_one() {
+        let dir = test_dir("taken-during-flush");
+        let ends = [true, false].map(|refused| {
+            let path = dir.join(format!("refused-{refused}.db"));
+            let mut storage = flushed_by_hand(Storage::open(&path));
+            let other = Connection::open(&path).unwrap();
+            other.execute_batch("BEGIN IMMEDIATE").unwrap();
+            write_item(&other, "key", "new").unwrap();
+            storage.set("key", "old".into());
+            let database = storage.database.clone();
+            let busy_timeout = if refused { Duration::from_millis(300) } else { Duration::from_secs(60) };
+            let flushing = std::thread::spawn(move || database.flush(busy_timeout));
+            while !queued(&storage).is_empty() {
+                std::thread::yield_now();
+            }
+            storage.take_written("key", "new".into());
+            if refused {
+                flushing.join().unwrap();
+                other.execute_batch("COMMIT").unwrap();
+            } else {
+                other.execute_batch("COMMIT").unwrap();
+                flushing.join().unwrap();
+            }
+            flush(&storage);
+            read_item(&path, "key")
+        });
+        assert_eq!(ends, [Some("new".to_string()), Some("new".to_string())], "[refused, committed last]");
+        fs::remove_dir_all(dir).unwrap();
     }
 
     /// Two windows of one profile: each reads what the other has pending, and writes only the keys it changed.

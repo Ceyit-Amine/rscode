@@ -9,8 +9,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use files::watcher::{FolderWatch, Watcher};
-use search::query::{FolderQuery, PreviewOptions, Query};
-use search::text_search::{RangeLocation, SearchRange, narrows, text_search_match};
+use search::query::{FolderQuery, Query};
+use search::text_search::{RangeLocation, SearchRange, narrows};
 use serde_json::Value;
 
 use crate::editor::Position;
@@ -183,7 +183,7 @@ impl FileMatch {
     pub fn update_from_lines(&mut self, lines: &[String], params: &SearchParams) {
         let found = find_matches(lines, params, Position::default()..Position::new(lines.len() - 1, lines[lines.len() - 1].chars().count()), false, DEFAULT_MAX_SEARCH_RESULTS);
         self.matches.clear();
-        for new in editor_matches(lines, &found, params.is_regex) {
+        for new in editor_matches(lines, &found) {
             if !self.removed.iter().any(|removed| removed.range == new.range && removed.match_string() == new.match_string()) {
                 self.add(new);
             }
@@ -231,7 +231,8 @@ impl SearchResult {
             }
             let Some(locations) = result["rangeLocations"].as_array() else { continue };
             let locations = locations.iter().filter_map(|location| Some(RangeLocation { source: search_range(&location["source"])?, preview: search_range(&location["preview"])? }));
-            for new in text_search_matches(result["previewText"].as_str().unwrap_or_default(), locations) {
+            let preview_lines = result["previewText"].as_str().unwrap_or_default().split('\n').map(str::to_string).collect();
+            for new in text_search_matches(preview_lines, locations) {
                 self.files[index].add(new);
             }
         }
@@ -289,17 +290,12 @@ impl SearchResult {
     }
 }
 
-/// `previewOptions.charsPerLine` of a search (searchView.ts `_onQueryChanged`): a replacement can need a regex's groups.
-pub fn preview_chars_per_line(is_regex: bool) -> usize {
-    if is_regex { 10000 } else { 1000 }
-}
-
-/// `editorMatchesToTextSearchResults`: matches of a model, sorted, that start on the line the one before ends on share
-/// their preview.
-fn editor_matches(lines: &[String], found: &[FindMatch], is_regex: bool) -> Vec<Match> {
+/// `editorMatchesToTextSearchResults`, uncut: Replace reads a match and what it looks around at from these lines.
+/// Matches of the same lines share one copy of them.
+fn editor_matches(lines: &[String], found: &[FindMatch]) -> Vec<Match> {
     let mut matches = Vec::with_capacity(found.len());
-    for group in found.chunk_by(|one, next| one.range.end.line == next.range.start.line) {
-        let (first, last) = (group[0].range.start.line, group[group.len() - 1].range.end.line);
+    for group in found.chunk_by(|one, next| (one.range.start.line, one.range.end.line) == (next.range.start.line, next.range.end.line)) {
+        let (first, last) = (group[0].range.start.line, group[0].range.end.line);
         let mut position = Position::new(first, 0);
         let mut utf16 = 0;
         let mut rest = lines[first].chars();
@@ -312,25 +308,17 @@ fn editor_matches(lines: &[String], found: &[FindMatch], is_regex: bool) -> Vec<
             position = next;
             utf16
         };
-        let ranges: Vec<SearchRange> = group
-            .iter()
-            .map(|found| {
-                let (start, end) = (found.range.start, found.range.end);
-                SearchRange { start_line: start.line, start_column: utf16_column(start), end_line: end.line, end_column: utf16_column(end) }
-            })
-            .collect();
-        // Replace writes back what it reads from the preview: a match cut short would lose its end in the file.
-        let chars_per_line = ranges.iter().map(|range| range.end_column.saturating_sub(range.start_column)).fold(preview_chars_per_line(is_regex), usize::max);
-        let preview = PreviewOptions { match_lines: 1, chars_per_line };
-        let (preview_text, locations) = text_search_match(&(lines[first..=last].join("\n") + "\n"), &ranges, preview);
-        matches.extend(text_search_matches(&preview_text, locations));
+        let locations = group.iter().map(|found| {
+            let source = SearchRange { start_line: first, start_column: utf16_column(found.range.start), end_line: last, end_column: utf16_column(found.range.end) };
+            RangeLocation { source, preview: SearchRange { start_line: 0, end_line: last - first, ..source } }
+        });
+        matches.extend(text_search_matches(lines[first..=last].into(), locations));
     }
     matches
 }
 
 /// `textSearchResultToMatches`: a match per location, all with the same preview lines.
-fn text_search_matches(preview_text: &str, locations: impl IntoIterator<Item = RangeLocation>) -> Vec<Match> {
-    let preview_lines: Arc<[String]> = preview_text.split('\n').map(str::to_string).collect();
+fn text_search_matches(preview_lines: Arc<[String]>, locations: impl Iterator<Item = RangeLocation>) -> Vec<Match> {
     let mut matches: Vec<Match> = Vec::new();
     for RangeLocation { source, preview } in locations {
         if preview.start_line >= preview_lines.len() || preview.end_line >= preview_lines.len() {

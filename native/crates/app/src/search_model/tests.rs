@@ -370,10 +370,10 @@ fn matches_with_own_lines(lines: &[String], params: &SearchParams) -> Vec<Match>
 }
 
 #[test]
-fn matches_that_share_a_preview_show_and_replace_as_with_their_own_lines() {
+fn matches_that_share_their_lines_are_those_with_their_own_copy() {
     let searches = [("needle", false), ("needle(?=.?.?-)", true), ("(?<=c )(needle|x)", true), ("-\\W", true), ("(n?eedle)\\n", true), ("needle\nneedle", false)];
     let mut random = Random(11);
-    let (mut cut, mut multiline) = (0, 0);
+    let mut multiline = 0;
     for _ in 0..25 {
         let lines: Vec<String> = (0..1 + random.below(4))
             .map(|_| {
@@ -389,13 +389,8 @@ fn matches_that_share_a_preview_show_and_replace_as_with_their_own_lines() {
             let params = SearchParams { search_string, is_regex, match_case: false, word_separators: None };
             let mut file = FileMatch::default();
             file.update_from_lines(&lines, &params);
-            let expected = matches_with_own_lines(&lines, &params);
-            assert_eq!(file.matches.len(), expected.len());
-            let replace = pattern(if is_regex { "<$1$0>" } else { "Other" }, search_string, is_regex);
-            for (found, expected) in file.matches.iter().zip(&expected) {
-                assert_eq!(found.range, expected.range);
-                assert_eq!(found.full_match_text(false), expected.full_match_text(false));
-                assert_eq!(found.replace_string(&replace, !is_regex), expected.replace_string(&replace, !is_regex));
+            assert!(file.matches == matches_with_own_lines(&lines, &params), "{search_string:?}");
+            for found in &file.matches {
                 let (range, line) = (found.range, &lines[found.range.start_line]);
                 let end = if range.start_line == range.end_line { range.end_column } else { usize::MAX };
                 let match_string = substring(line, range.start_column, end);
@@ -405,37 +400,23 @@ fn matches_that_share_a_preview_show_and_replace_as_with_their_own_lines() {
                 let after = substring(&substring(line, end, usize::MAX), 0, MAX_PREVIEW_CHARS.saturating_sub(utf16_len(&before) + utf16_len(&inside)));
                 let preview = found.preview();
                 assert_eq!((preview.before, preview.inside, preview.after), (before, inside, after), "{range:?} of {line:?}");
-                cut += usize::from(found.text().contains("characters skipped"));
                 multiline += usize::from(range.start_line != range.end_line);
             }
         }
     }
-    assert!(cut > 0 && multiline > 0, "{cut} {multiline}");
+    assert!(multiline > 0);
 }
 
-/// `TextSearchMatch` with the preview options of the Search view: one text for the matches of a line, long gaps left out.
 #[test]
-fn the_matches_of_a_long_line_share_one_cut_preview() {
+fn the_matches_of_a_long_line_share_one_copy_of_it() {
     let lines = [format!("needle{} needle needle", "x".repeat(5_000))];
     let mut file = FileMatch::default();
     file.update_from_lines(&lines, &SearchParams { search_string: "needle", is_regex: false, match_case: false, word_separators: None });
     let columns: Vec<_> = file.matches.iter().map(|found| (found.range.start_column, found.range.end_column)).collect();
     assert_eq!(columns, [(0, 6), (5_007, 5_013), (5_014, 5_020)]);
-    assert_eq!(file.matches[0].text(), format!("needle{}⟪ 3807 characters skipped ⟫{} needle needle", "x".repeat(994), "x".repeat(199)));
+    assert_same_line(file.matches[0].text(), &lines[0]);
     assert!(file.matches.iter().all(|found| std::ptr::eq(found.text(), file.matches[0].text())));
     assert!(file.matches.iter().all(|found| found.match_string() == "needle"));
-}
-
-#[test]
-fn a_replacement_reads_the_groups_and_what_a_match_looks_around_at_on_a_long_line() {
-    let filler = "x".repeat(15_000);
-    let lines = [format!("{filler}left foo\u{1F4BB}right{filler}")];
-    let search = "(?<=left )(foo)(.)(?=right)";
-    let mut file = FileMatch::default();
-    file.update_from_lines(&lines, &SearchParams { search_string: search, is_regex: true, match_case: false, word_separators: None });
-    assert_eq!(file.matches.len(), 1);
-    assert!(file.matches[0].text().contains("characters skipped"), "cut");
-    assert_eq!(file.matches[0].replace_string(&pattern("$2$1", search, true), false), "\u{1F4BB}foo");
 }
 
 /// The line of an open file after Replace All, which writes each replacement over the whole range of its match.
@@ -484,20 +465,33 @@ fn a_replacement_in_an_open_file_keeps_the_case_of_a_long_plain_match() {
     assert_same_line(&replaced_in_open_file(&line, &search, false, "other", true), "< OTHER>");
 }
 
-/// searchHelpers.ts: a match that starts on the line the one before ends on goes with it.
 #[test]
-fn matches_chained_over_lines_share_their_lines() {
-    let lines = ["a", "ba", "b", "a"].map(str::to_string);
+fn a_replacement_in_an_open_file_reads_what_a_long_line_has_around_the_match() {
+    let filler = "-".repeat(20_000);
+    let at_limit = "x".repeat(9_998);
+    let cases = [
+        (format!("foo{filler}bar"), "(foo)(?=.*bar)", "$1;", format!("foo;{filler}bar")),
+        (format!("{at_limit}right{filler}"), "(x+)(?=right)", "$1;", format!("{at_limit};right{filler}")),
+        (format!("{filler}left foo\u{1F4BB}right{filler}"), "(?<=left )(foo)(.)(?=right)", "$2$1", format!("{filler}left \u{1F4BB}fooright{filler}")),
+    ];
+    let failed: Vec<_> = cases
+        .iter()
+        .map(|(line, search, replace, expected)| (search, replaced_in_open_file(line, search, true, replace, false), expected))
+        .filter(|(_, replaced, expected)| replaced != *expected)
+        .map(|(search, replaced, expected)| format!("{search}: {} UTF-16 units, expected {}, starts {:?}", utf16_len(&replaced), utf16_len(expected), substring(&replaced, 0, 8)))
+        .collect();
+    assert!(failed.is_empty(), "{failed:#?}");
+}
+
+/// The second match starts on the line the first one ends on: a lookahead must not find the first one again.
+#[test]
+fn a_replacement_in_an_open_file_reads_the_lines_of_its_own_match() {
+    let lines = ["a1", "b a2", "b!"].map(str::to_string);
+    let search = "(a\\d)\\nb(?=[ !])";
     let mut file = FileMatch::default();
-    file.update_from_lines(&lines, &SearchParams { search_string: "a\\nb", is_regex: true, match_case: false, word_separators: None });
-    let ranges: Vec<_> = file.matches.iter().map(|found| (found.range.start_line, found.range.start_column, found.range.end_line, found.range.end_column)).collect();
-    assert_eq!(ranges, [(0, 0, 1, 1), (1, 1, 2, 1)]);
-    assert_eq!(file.matches[1].text(), "ba");
-    assert_eq!(file.matches[1].full_preview_lines(), ["ba", "b"]);
-    for found in &file.matches {
-        assert_eq!(found.full_match_text(false), "a\nb");
-        assert_eq!(found.full_match_text(true), "a\nba\nb\n");
-    }
+    file.update_from_lines(&lines, &SearchParams { search_string: search, is_regex: true, match_case: false, word_separators: None });
+    let replaced: Vec<_> = file.matches.iter().map(|found| found.replace_string(&pattern("$1", search, true), false)).collect();
+    assert_eq!(replaced, ["a1", "a2"]);
 }
 
 /// `SearchResult::add` as it was: every file and every match of the file compared.

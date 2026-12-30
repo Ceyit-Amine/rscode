@@ -399,6 +399,9 @@ impl ProblemCollector {
 
 /// `removeAnsiEscapeCodes`: CSI and OSC sequences and other escapes out of the output.
 pub fn strip_ansi(text: &str) -> String {
+    if !text.contains('\x1b') {
+        return text.to_owned();
+    }
     let mut out = String::with_capacity(text.len());
     let mut chars = text.chars().peekable();
     while let Some(char) = chars.next() {

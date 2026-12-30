@@ -297,7 +297,6 @@ pub fn preview_chars_per_line(is_regex: bool) -> usize {
 /// `editorMatchesToTextSearchResults`: matches of a model, sorted, that start on the line the one before ends on share
 /// their preview.
 fn editor_matches(lines: &[String], found: &[FindMatch], is_regex: bool) -> Vec<Match> {
-    let preview = PreviewOptions { match_lines: 1, chars_per_line: preview_chars_per_line(is_regex) };
     let mut matches = Vec::with_capacity(found.len());
     for group in found.chunk_by(|one, next| one.range.end.line == next.range.start.line) {
         let (first, last) = (group[0].range.start.line, group[group.len() - 1].range.end.line);
@@ -320,6 +319,9 @@ fn editor_matches(lines: &[String], found: &[FindMatch], is_regex: bool) -> Vec<
                 SearchRange { start_line: start.line, start_column: utf16_column(start), end_line: end.line, end_column: utf16_column(end) }
             })
             .collect();
+        // Replace writes back what it reads from the preview: a match cut short would lose its end in the file.
+        let chars_per_line = ranges.iter().map(|range| range.end_column.saturating_sub(range.start_column)).fold(preview_chars_per_line(is_regex), usize::max);
+        let preview = PreviewOptions { match_lines: 1, chars_per_line };
         let (preview_text, locations) = text_search_match(&(lines[first..=last].join("\n") + "\n"), &ranges, preview);
         matches.extend(text_search_matches(&preview_text, locations));
     }

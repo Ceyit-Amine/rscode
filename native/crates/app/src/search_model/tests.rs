@@ -438,6 +438,52 @@ fn a_replacement_reads_the_groups_and_what_a_match_looks_around_at_on_a_long_lin
     assert_eq!(file.matches[0].replace_string(&pattern("$2$1", search, true), false), "\u{1F4BB}foo");
 }
 
+/// The line of an open file after Replace All, which writes each replacement over the whole range of its match.
+fn replaced_in_open_file(line: &str, search: &str, is_regex: bool, replace: &str, preserve_case: bool) -> String {
+    let mut file = FileMatch::default();
+    file.update_from_lines(&[line.to_string()], &SearchParams { search_string: search, is_regex, match_case: false, word_separators: None });
+    let (mut replaced, mut end) = (String::new(), 0);
+    for found in &file.matches {
+        replaced += &substring(line, end, found.range.start_column);
+        replaced += &found.replace_string(&pattern(replace, search, is_regex), preserve_case);
+        end = found.range.end_column;
+    }
+    replaced + &substring(line, end, usize::MAX)
+}
+
+/// Without a dump of both lines.
+#[track_caller]
+fn assert_same_line(replaced: &str, expected: &str) {
+    let same = replaced.chars().zip(expected.chars()).take_while(|(one, other)| one == other).count();
+    assert!(replaced == expected, "{} UTF-16 units, expected {}, the first {same} chars are the same", utf16_len(replaced), utf16_len(expected));
+}
+
+#[test]
+fn a_replacement_in_an_open_file_keeps_the_end_of_a_long_regex_match() {
+    let line: String = (0..5_000).map(|index| format!("{index:04} ")).collect();
+    assert_same_line(&replaced_in_open_file(&line, "^(.*)$", true, "$1;", false), &format!("{line};"));
+    // The second match is the longer one.
+    let (one, other) = ("a".repeat(12_000), "b".repeat(15_000));
+    assert_same_line(&replaced_in_open_file(&format!("{one} {other} c"), "(\\w+)", true, "$1;", false), &format!("{one}; {other}; c;"));
+}
+
+#[test]
+fn a_replacement_in_an_open_file_keeps_a_surrogate_pair_at_the_preview_limit() {
+    for before in 9_998..=10_000 {
+        let line = format!("{}\u{1F4BB}{}", "x".repeat(before), "y".repeat(5_000));
+        assert_same_line(&replaced_in_open_file(&line, "^(.*)$", true, "$1;", false), &format!("{line};"));
+        let line = format!("{}\u{1F4BB}", "x".repeat(before));
+        assert_same_line(&replaced_in_open_file(&line, "^(.*)$", true, "$1;", false), &format!("{line};"));
+    }
+}
+
+#[test]
+fn a_replacement_in_an_open_file_keeps_the_case_of_a_long_plain_match() {
+    let search = "needle ".repeat(200);
+    let line = format!("< {}>", search.to_uppercase());
+    assert_same_line(&replaced_in_open_file(&line, &search, false, "other", true), "< OTHER>");
+}
+
 /// searchHelpers.ts: a match that starts on the line the one before ends on goes with it.
 #[test]
 fn matches_chained_over_lines_share_their_lines() {

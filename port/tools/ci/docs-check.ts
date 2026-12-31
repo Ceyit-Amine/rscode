@@ -49,7 +49,7 @@ function checkWord(word: string, where: string) {
 function checkDoc(doc: string) {
 	readFileSync(join(root, doc), 'utf8').split('\n').forEach((line, index) => {
 		const where = `${doc}:${index + 1}`;
-		for (const [, target] of line.matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)) {
+		for (const [, target] of line.matchAll(/\]\(([^)#\s]+)(?:#[^)\s]*)?(?:[ \t]+(?:"[^"]*"|'[^']*'|\([^)]*\)))?[ \t]*\)/g)) {
 			if (!/^[a-z]+:/.test(target) && !existsSync(join(root, dirname(doc), target))) {
 				errors.add(`${where}: \`${target}\` does not exist`);
 			}

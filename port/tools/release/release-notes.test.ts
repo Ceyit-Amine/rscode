@@ -24,7 +24,7 @@ test('the chart and full table use the same medians, with an independent scale f
 });
 
 test('a historical three-editor release draft still renders its three measured series', () => {
-	const [intro, benchmark] = draft.split('## Benchmark\n');
+	const [intro, benchmark] = draft.split(/## Benchmark\r?\n/);
 	const historical = benchmark.replace(/^\|.*$/gm, row => row.split('|').slice(0, 5).join('|') + '|');
 	const { svg } = render(intro + '## Benchmark\n' + historical, tag, previous);
 	expect(svg).toContain('compared with VS Code and Zed</title>');

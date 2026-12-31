@@ -9,7 +9,7 @@ const memberLookups = [
 ];
 
 const quotedLookups = [
-	/process\.env\[\s*["'`]$/,
+	/\b(?:process|import\.meta|Bun)\.env\[\s*["'`]$/,
 	/Deno\.env\.get\(\s*["'`]$/,
 	/os\.environ\[\s*["']$/,
 	/os\.(?:environ\.get|getenv)\(\s*["']$/,

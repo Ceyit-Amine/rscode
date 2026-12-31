@@ -18,7 +18,9 @@ test('quoted Bun and Vite environment lookups complete keys that need brackets',
 		expect(typedName(source + "[ 'APP-CO", false)).toBe('APP-CO');
 		expect(typedName(source + '[`APP.CO', false)).toBe('APP.CO');
 		expect(typedName(source + '[APP', false)).toBeUndefined();
-		expect(typedName('other' + source + "['APP", false)).toBeUndefined();
+		for (const prefix of ['other', '$', 'π', '\u200c', '\u200d']) {
+			expect(typedName(prefix + source + "['APP", false)).toBeUndefined();
+		}
 	}
 });
 

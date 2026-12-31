@@ -34,6 +34,13 @@ test('links with optional titles still check the destination', () => {
 	expect(out).not.toContain('memory-safety.md');
 });
 
+test('escaped title delimiters do not hide missing destinations', () => {
+	const { out } = check(String.raw`[x](gone.md#section "A \"quoted\" title") [y](other.md 'it\'s missing') [z](last.md (a \) title))`);
+	for (const target of ['gone.md', 'other.md', 'last.md']) {
+		expect(out).toContain(`\`${target}\` does not exist`);
+	}
+});
+
 test('a dead path, symbol or link fails with its line', () => {
 	expect(check('ok\n`app/src/gone.rs`').out).toContain('ARCHITECTURE.md:2: `app/src/gone.rs` does not exist');
 	expect(check('`app/src/main.rs::close_window`').out).toContain('ARCHITECTURE.md:1: `close_window` is not in app/src/main.rs');
